@@ -3,10 +3,18 @@
   "hero": {
     "eyebrow": "Ron Ashrovy · Founder Dialogika",
     "headline": "AI untuk Kerja Nyata.",
+    "headlineHighlight": "Kerja Nyata.",
     "subheadline": "Saya Ron Ashrovy, Founder Dialogika yang senang bereksperimen dengan AI, automation, dan teknologi untuk menyelesaikan pekerjaan sehari-hari.",
     "supporting": "Saya membangun, menguji, dan membagikan apa yang benar-benar bisa digunakan.",
-    "primaryCta": { "label": "Explore AI Skills", "href": "/skills/" },
-    "secondaryCta": { "label": "Join Community", "href": "#community" }
+    "primaryCta": {
+      "label": "Explore AI Skills",
+      "href": "/skills/"
+    },
+    "secondaryCta": {
+      "label": "Join Community",
+      "href": "#community"
+    },
+    "nowBuildingLabel": "Sedang dibangun"
   },
   "ecosystem": {
     "eyebrow": "Ekosistem",
@@ -66,7 +74,11 @@
     "title": "Belajar dan Bereksperimen dengan AI Bersama.",
     "description": "Tempat berbagi eksperimen, workflow, tools, dan implementasi AI untuk pekerjaan sehari-hari.",
     "cta": "Join WhatsApp Community",
-    "points": ["Eksperimen & workflow nyata", "Tools yang sedang diuji", "Info workshop & kopdar lebih dulu"]
+    "points": [
+      "Eksperimen & workflow nyata",
+      "Tools yang sedang diuji",
+      "Info workshop & kopdar lebih dulu"
+    ]
   },
   "about": {
     "eyebrow": "Tentang",

@@ -6,7 +6,7 @@
  *   [              ][ community (2x1)    ]
  *   [ dialogika (4x1, wide)              ]
  */
-import { home } from '@/config/site';
+import { home, site } from '@/config/site';
 import Icon from './Icon.astro';
 import SectionHeader from './SectionHeader.astro';
 import { isExternal } from '@/lib/content';
@@ -28,11 +28,23 @@ const e = home.ecosystem;
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noopener noreferrer' : undefined}
               >
-                <span class="bento__icon">
-                  <Icon name={card.icon} size={22} />
-                </span>
+                {card.id === 'dialogika' && site.dialogika.logo ? (
+                  <img
+                    class="bento__logo"
+                    src={site.dialogika.logo}
+                    alt={site.dialogika.name}
+                    width={site.dialogika.logoWidth}
+                    height={site.dialogika.logoHeight}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="bento__icon">
+                    <Icon name={card.icon} size={22} />
+                  </span>
+                )}
                 <span class="bento__text">
-                  <span class="bento__title">{card.title}</span>
+                  {!(card.id === 'dialogika' && site.dialogika.logo) && <span class="bento__title">{card.title}</span>}
                   <span class="bento__desc">{card.description}</span>
                 </span>
                 <span class="bento__cta">
@@ -96,6 +108,8 @@ const e = home.ecosystem;
     border-radius: var(--radius-md);
     background: var(--color-surface-soft);
     color: var(--color-link);
+    border: 1px solid var(--tile-border);
+    box-shadow: var(--tile-shadow);
   }
 
   .bento__text {
@@ -143,6 +157,8 @@ const e = home.ecosystem;
 
   .bento__item--skills .bento__icon {
     background: rgb(255 255 255 / 0.14);
+    border-color: rgb(255 255 255 / 0.22);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.25);
     color: var(--white);
   }
 
@@ -185,19 +201,35 @@ const e = home.ecosystem;
   }
 
   /* --- Dialogika card: subtle nod to Dialogika's own navy + yellow --- */
+  /* Dark Navy (not Dialogika's own navy) so both the blue "DIA" and the
+     white "LOGIKA" of the official logo stay legible. */
   .bento__item--dialogika .bento__card {
-    background: var(--dialogika-navy);
-    border-color: var(--dialogika-navy);
+    background: var(--navy-950);
+    border-color: var(--dialogika-card-border);
     color: var(--white);
+  }
+
+  .bento__logo {
+    width: auto;
+    height: 2.1rem;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
   }
 
   .bento__item--dialogika .bento__icon {
     background: var(--dialogika-yellow);
+    border-color: var(--dialogika-yellow-border);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.5), 0 2px 0 0 var(--dialogika-yellow-ledge);
     color: var(--dialogika-navy);
   }
 
   .bento__item--dialogika .bento__desc {
-    color: #c7d4ef;
+    color: var(--dialogika-card-text);
+  }
+
+  .bento__item--dialogika .bento__cta {
+    white-space: nowrap;
   }
 
   .bento__item--dialogika .bento__cta {
@@ -257,6 +289,15 @@ const e = home.ecosystem;
     .bento__item--dialogika .bento__cta {
       margin-top: 0;
       margin-left: auto;
+    }
+
+    .bento__item--dialogika .bento__card {
+      gap: var(--space-8);
+    }
+
+    .bento__item--dialogika .bento__logo {
+      height: 2.4rem;
+      flex-shrink: 0;
     }
   }
 </style>

@@ -46,6 +46,7 @@ const year = new Date().getFullYear();
         <li>
           <a href={site.dialogika.url} target="_blank" rel="noopener noreferrer">
             <Icon name="mic" size={16} /> {site.dialogika.name}
+            <span class="footer__owner">· usaha saya</span>
           </a>
         </li>
         {
@@ -143,5 +144,9 @@ const year = new Date().getFullYear();
     .site-footer__grid {
       grid-template-columns: 2fr 1fr 1fr;
     }
+  }
+
+  .footer__owner {
+    color: var(--color-text-subtle);
   }
 </style>

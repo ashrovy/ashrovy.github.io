@@ -20,10 +20,33 @@ const siteSchema = z.object({
   tagline: z.string(),
   description: z.string(),
   roles: z.array(z.string()),
-  photo: z.object({ src: z.string(), alt: z.string(), isPlaceholder: z.boolean() }),
+  photo: z.object({
+    src: z.string(),
+    /** Optional smaller version (≈400px wide) for mobile srcset. */
+    srcSmall: z.string().optional(),
+    width: z.number().int().positive().default(800),
+    height: z.number().int().positive().default(1000),
+    /** CSS object-position, keeps the face in frame when cropped to 4:5. */
+    position: z.string().default('50% 30%'),
+    alt: z.string(),
+    isPlaceholder: z.boolean(),
+  }),
   ogImage: z.string(),
   community: z.object({ whatsappInvite: url, name: z.string() }),
-  dialogika: z.object({ name: z.string(), url: z.url(), description: z.string() }),
+  dialogika: z.object({
+    name: z.string(),
+    url: z.url(),
+    /** Ron's role at Dialogika (shown in the ownership card and JSON-LD). */
+    role: z.string().default('Founder & CEO'),
+    /** Short label + sentence that state Dialogika is Ron's own business (About page, #dialogika). */
+    ownershipLabel: z.string().default('Usaha milik saya'),
+    ownershipNote: z.string().default(''),
+    /** Official logo (white "LOGIKA" on transparent → needs a dark background). */
+    logo: z.string().optional(),
+    logoWidth: z.number().int().positive().optional(),
+    logoHeight: z.number().int().positive().optional(),
+    description: z.string(),
+  }),
   socials: z.object({
     instagram: url,
     threads: url,
@@ -41,10 +64,14 @@ const homeSchema = z.object({
   hero: z.object({
     eyebrow: z.string(),
     headline: z.string(),
+    /** Part of the headline to mark with the blue highlighter (must appear in headline). */
+    headlineHighlight: z.string().optional(),
     subheadline: z.string(),
     supporting: z.string(),
     primaryCta: link,
     secondaryCta: link,
+    /** Label of the floating card that shows the skill currently being built. */
+    nowBuildingLabel: z.string().default('Sedang dibangun'),
   }),
   ecosystem: z.object({
     eyebrow: z.string(),

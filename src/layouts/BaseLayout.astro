@@ -37,14 +37,32 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 // Social platforms can't read SVG previews — fall back to the default PNG.
 const ogImage = new URL(image.endsWith('.svg') ? site.ogImage : image, Astro.site ?? site.url).href;
 
+// Person + the business he founded, linked both ways so search engines can
+// connect ashrovy.github.io and dialogika.co to the same owner.
+const personId = new URL("/#person", site.url).href;
+const orgId = `${site.dialogika.url}/#organization`;
 const personLd = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: site.name,
-  url: site.url,
-  jobTitle: 'Founder & CEO',
-  worksFor: { '@type': 'Organization', name: site.dialogika.name, url: site.dialogika.url },
-  sameAs: Object.values(site.socials).filter(Boolean),
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: site.name,
+      url: site.url,
+      image: new URL(site.photo.src, site.url).href,
+      jobTitle: `${site.dialogika.role}, ${site.dialogika.name}`,
+      worksFor: { '@id': orgId },
+      sameAs: Object.values(site.socials).filter(Boolean),
+    },
+    {
+      '@type': 'Organization',
+      '@id': orgId,
+      name: site.dialogika.name,
+      url: site.dialogika.url,
+      ...(site.dialogika.logo && { logo: new URL(site.dialogika.logo, site.url).href }),
+      founder: { '@id': personId },
+    },
+  ],
 };
 ---
 

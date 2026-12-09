@@ -28,6 +28,10 @@
   /* Dialogika reference (used only on the Dialogika card / link) */
   --dialogika-navy: #0b2b6a;
   --dialogika-yellow: #f9c72e;
+  --dialogika-yellow-border: #e0ad12;
+  --dialogika-yellow-ledge: #b88a00;
+  --dialogika-card-border: #22304d;
+  --dialogika-card-text: #c7d4ef;
 
   /* ---- Semantic colors (light mode = default) ---- */
   --color-bg: var(--slate-50);
@@ -36,7 +40,8 @@
   --color-surface-muted: var(--slate-100);
   --color-text: var(--navy-950);
   --color-text-muted: var(--slate-500);
-  --color-text-subtle: var(--slate-400);
+  /* slate-400 is only 2.56:1 on white — too low for text. Keep subtle text AA-compliant. */
+  --color-text-subtle: var(--slate-500);
   --color-border: var(--slate-200);
   --color-border-strong: var(--slate-300);
   --color-primary: var(--blue-600);        /* fills: buttons, active chips */
@@ -122,6 +127,35 @@
   --shadow-md: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
   --shadow-lg: 0 2px 4px rgb(15 23 42 / 0.04), 0 24px 48px -20px rgb(30 58 138 / 0.22);
 
+  /* ---- Raised ("timbul") buttons ----
+     Vertical gradient + inset top highlight + solid bottom ledge.
+     White text sits in the middle of the button, where the gradient is
+     ≥ 4.7:1 (from 30% height down); the lighter top edge only frames it. */
+  --radius-btn: 0.75rem;
+  --btn-ledge: 4px;
+  --btn-primary-top: #3b82f6;
+  --btn-primary-bottom: #1e40af;
+  --btn-primary-border: #1d4ed8;
+  --btn-primary-highlight: #93c5fd;
+  --btn-primary-ledge: #172f73;
+  --btn-primary-text-shadow: 0 1px 0 rgb(23 54 156 / 0.85);
+  --btn-primary-glow: 0 10px 20px -10px rgb(37 99 235 / 0.7);
+  --btn-secondary-top: #ffffff;
+  --btn-secondary-bottom: #e8edf4;
+  --btn-secondary-border: #cbd5e1;
+  --btn-secondary-highlight: rgb(255 255 255 / 1);
+  --btn-secondary-ledge: #a9b6c9;
+  --btn-secondary-text: var(--navy-950);
+  --btn-secondary-glow: 0 8px 16px -10px rgb(15 23 42 / 0.25);
+  --btn-inverse-bottom: #e6eefc;
+  --btn-inverse-border: #c7d7f5;
+  --btn-inverse-ledge: #0f2a6b;
+  --btn-inverse-glow: 0 12px 24px -12px rgb(0 0 0 / 0.5);
+
+  /* Small icon tiles: same "raised" language as buttons, but quieter */
+  --tile-border: var(--blue-100);
+  --tile-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.9), 0 2px 0 0 var(--blue-100);
+
   /* ---- Motion ---- */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 150ms;
@@ -157,6 +191,19 @@
   --status-beta-fg: #fcd34d;
   --status-soon-bg: rgb(148 163 184 / 0.15);
   --status-soon-fg: #cbd5e1;
+
+  --btn-primary-ledge: #0f1f52;
+  --btn-primary-glow: 0 10px 22px -10px rgb(37 99 235 / 0.55);
+  --btn-secondary-top: #1d2a45;
+  --btn-secondary-bottom: #152038;
+  --btn-secondary-border: #2b3b5c;
+  --btn-secondary-highlight: rgb(255 255 255 / 0.1);
+  --btn-secondary-ledge: #070d1a;
+  --btn-secondary-text: #e2e8f0;
+  --btn-secondary-glow: 0 8px 16px -10px rgb(0 0 0 / 0.6);
+
+  --tile-border: #1f3460;
+  --tile-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 2px 0 0 #070d1a;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);

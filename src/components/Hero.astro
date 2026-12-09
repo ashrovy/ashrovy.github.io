@@ -2,14 +2,25 @@
 import { home, site } from '@/config/site';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
+import StatusBadge from './StatusBadge.astro';
+import { getSkills, urlFor } from '@/lib/content';
 const h = home.hero;
+
+// Split the headline so the highlighted phrase can be styled.
+const hl = h.headlineHighlight && h.headline.includes(h.headlineHighlight) ? h.headlineHighlight : '';
+const [before, after] = hl ? h.headline.split(hl) : [h.headline, ''];
+
+// "Sedang dibangun": the first skill that is not released yet (real content, never invented).
+const building = (await getSkills()).find((s) => s.data.status === 'coming-soon' || s.data.status === 'beta');
 ---
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero__grid">
     <div class="hero__text">
       <span class="eyebrow hero__eyebrow" data-reveal><span class="hero__dot" aria-hidden="true"></span>{h.eyebrow}</span>
-      <h1 id="hero-title" class="hero__title" data-reveal style="--reveal-delay:60ms">{h.headline}</h1>
+      <h1 id="hero-title" class="hero__title" data-reveal style="--reveal-delay:60ms">
+        {before}{hl && <span class="hero__mark">{hl}</span>}{after}
+      </h1>
       <p class="hero__sub" data-reveal style="--reveal-delay:120ms">{h.subheadline}</p>
       <p class="hero__support" data-reveal style="--reveal-delay:160ms">{h.supporting}</p>
       <div class="hero__ctas" data-reveal style="--reveal-delay:220ms">
@@ -22,9 +33,12 @@ const h = home.hero;
       <figure class="hero__photo">
         <img
           src={site.photo.src}
+          srcset={site.photo.srcSmall ? `${site.photo.srcSmall} 400w, ${site.photo.src} ${site.photo.width}w` : undefined}
+          sizes="(min-width: 900px) 420px, 300px"
           alt={site.photo.alt}
-          width="800"
-          height="1000"
+          width={site.photo.width}
+          height={site.photo.height}
+          style={`object-position:${site.photo.position}`}
           fetchpriority="high"
           decoding="async"
         />
@@ -39,6 +53,21 @@ const h = home.hero;
           ))
         }
       </ul>
+      {
+        building && (
+          <a href={urlFor('skills', building.id)} class="hero__building">
+            <span class="hero__building-label">
+              <span class="hero__pulse" aria-hidden="true" />
+              {h.nowBuildingLabel}
+            </span>
+            <span class="hero__building-title">{building.data.title}</span>
+            <span class="hero__building-meta">
+              <StatusBadge status={building.data.status} />
+              <Icon name="arrow-right" size={16} />
+            </span>
+          </a>
+        )
+      }
     </div>
   </div>
 </section>
@@ -99,6 +128,90 @@ const h = home.hero;
     line-height: 1.02;
     letter-spacing: -0.045em;
     color: var(--color-text);
+  }
+
+  /* Highlighter stroke behind the key phrase */
+  .hero__mark {
+    position: relative;
+    white-space: nowrap;
+    color: var(--color-heading-accent);
+    background: linear-gradient(to top, var(--hero-mark) 0.32em, transparent 0.32em);
+    padding-inline: 0.04em;
+  }
+
+  .hero {
+    --hero-mark: var(--blue-100);
+  }
+
+  :global(:root[data-theme='dark']) .hero {
+    --hero-mark: rgb(37 99 235 / 0.35);
+  }
+
+  /* Floating "now building" card */
+  .hero__building {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      inset 0 1px 0 0 var(--btn-secondary-highlight),
+      0 3px 0 0 var(--color-border),
+      var(--shadow-lg);
+    color: var(--color-text);
+    text-decoration: none;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .hero__building:hover {
+    transform: translateY(-2px);
+  }
+
+  .hero__building:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 1px 0 0 var(--btn-secondary-highlight), var(--shadow-md);
+  }
+
+  .hero__building-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .hero__pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 0 rgb(37 99 235 / 0.5);
+    animation: pulse 2s ease-out infinite;
+  }
+
+  @keyframes pulse {
+    to {
+      box-shadow: 0 0 0 8px rgb(37 99 235 / 0);
+    }
+  }
+
+  .hero__building-title {
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .hero__building-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-link);
   }
 
   .hero__sub {
@@ -196,6 +309,14 @@ const h = home.hero;
 
     .hero__role:nth-child(3) {
       margin-left: 0.5rem;
+    }
+
+    .hero__building {
+      position: absolute;
+      right: -2rem;
+      top: 2.5rem;
+      width: 15.5rem;
+      margin: 0;
     }
   }
 </style>

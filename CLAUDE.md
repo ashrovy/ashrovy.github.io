@@ -95,18 +95,22 @@ Then edit the created file, set `draft: false`, run `npm run build`, commit.
 
 ## 5. Design system
 
+> Full brand guidelines (positioning, voice & tone, messaging, logo, imagery, AI image prompts, publishing checklist): [`docs/brand-guidelines.md`](docs/brand-guidelines.md). Read it before writing copy or making visuals. `src/styles/tokens.css` stays the code source of truth for values.
+
 Feel: modern, minimal, premium, lots of whitespace. Personal founder + independent builder — **not** a generic AI template. Avoid: heavy gradients, neon/glow, glassmorphism stacks, purple, emoji in UI, stock "AI brain" imagery.
 
 **Colors** (semantic tokens — use these, not raw palette values):
 `--color-bg` (#F8FAFC) · `--color-surface` (#FFF) · `--color-surface-soft` (#EFF6FF) · `--color-text` (#0F172A) · `--color-text-muted` (#64748B) · `--color-primary` (#2563EB, fills) · `--color-link` (blue text/links) · `--color-heading-accent` (#1E3A8A) · `--color-accent` (#38BDF8, decorative only) · `--color-border`.
-Dialogika's own navy `--dialogika-navy` (#0B2B6A) + yellow `--dialogika-yellow` (#F9C72E) are used **only** on the Dialogika card.
+Dialogika's own navy `--dialogika-navy` (#0B2B6A) + yellow `--dialogika-yellow` (#F9C72E) are used **only** on the Dialogika card. That card sits on Dark Navy (`--navy-950`) because the official logo (`public/images/brand/dialogika-logo.png`, white "LOGIKA") needs a dark background. Don't put the logo on a light surface.
 Dark mode overrides semantic tokens under `:root[data-theme='dark']`. Light is the default; the toggle stores the choice in `localStorage.theme`.
 
 **Typography:** Plus Jakarta Sans Variable (self-hosted). Fluid scale `--text-xs … --text-display`. Headings: bold/extrabold, tight tracking (`--tracking-tight`/`--tracking-tighter`).
 
-**Spacing / shape:** 4px scale `--space-1 … --space-24`, `--section-gap` between sections. Radius: cards `--radius-lg`, big blocks `--radius-xl`, buttons/chips `--radius-full`.
+**Spacing / shape:** 4px scale `--space-1 … --space-24`, `--section-gap` between sections. Radius: cards `--radius-lg`, big blocks `--radius-xl`, buttons & icon buttons `--radius-btn` (12px), chips/badges `--radius-full`.
 
 **Motion:** subtle only. Add `data-reveal` to fade-up on scroll (optional `style="--reveal-delay:80ms"`). Card hover = `translateY(-3px)` + `--shadow-lg`. `prefers-reduced-motion` is respected globally.
+
+**Buttons are raised ("timbul"):** gradient + inset top highlight + solid bottom ledge, sinking on press. Always use `<Button>` (or `.chip` / header `.icon-btn`) so they share the `--btn-*` tokens. Never hand-roll a flat button, and never put the raised effect on cards or containers. Details: brand guidelines §7.
 
 **Components (reuse before creating new ones):** `Button` (primary/secondary/ghost/inverse, `disabled` for missing links), `SectionHeader`, `StatusBadge`, `SkillCard`, `InsightCard`, `EventCard`, `TutorialCard`, `EmptyState`, `LearningPaths`, `CommunityCTA`, `EcosystemBento`, `Hero`, `Breadcrumb`, `RelatedContent`, `Icon` (inline SVG; add new icons to its maps).
 

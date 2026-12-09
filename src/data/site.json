@@ -7,11 +7,19 @@
   "lang": "id",
   "tagline": "AI untuk Kerja Nyata.",
   "description": "Eksperimen AI, apps, dan automation untuk bikin kerja harian lebih simpel. Yang berhasil dibagikan, yang gagal juga diceritakan.",
-  "roles": ["Founder & CEO", "AI Builder", "Automation Enthusiast"],
+  "roles": [
+    "Founder & CEO",
+    "AI Builder",
+    "Automation Enthusiast"
+  ],
   "photo": {
-    "src": "/images/ron-ashrovy-placeholder.svg",
-    "alt": "Foto Ron Ashrovy",
-    "isPlaceholder": true
+    "src": "/images/ron-ashrovy.webp",
+    "srcSmall": "/images/ron-ashrovy-400.webp",
+    "width": 724,
+    "height": 1086,
+    "position": "50% 28%",
+    "alt": "Ron Ashrovy tersenyum, mengenakan jas navy, duduk santai di depan sofa kulit cokelat",
+    "isPlaceholder": false
   },
   "ogImage": "/og-default.png",
   "community": {
@@ -21,6 +29,12 @@
   "dialogika": {
     "name": "Dialogika",
     "url": "https://www.dialogika.co",
+    "role": "Founder & CEO",
+    "ownershipLabel": "Usaha milik saya",
+    "ownershipNote": "dialogika.co adalah website resmi Dialogika, usaha yang saya dirikan dan saya pimpin sebagai Founder & CEO.",
+    "logo": "/images/brand/dialogika-logo.png",
+    "logoWidth": 1229,
+    "logoHeight": 160,
     "description": "Perusahaan yang saya bangun untuk membantu orang mengembangkan kemampuan public speaking dan komunikasi."
   },
   "socials": {
@@ -33,14 +47,35 @@
     "github": "https://github.com/ashrovy"
   },
   "nav": [
-    { "label": "Home", "href": "/" },
-    { "label": "AI Skills", "href": "/skills/" },
-    { "label": "Events", "href": "/events/" },
-    { "label": "Insights", "href": "/insights/" },
-    { "label": "About", "href": "/about/" }
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "AI Skills",
+      "href": "/skills/"
+    },
+    {
+      "label": "Events",
+      "href": "/events/"
+    },
+    {
+      "label": "Insights",
+      "href": "/insights/"
+    },
+    {
+      "label": "About",
+      "href": "/about/"
+    }
   ],
   "footerLinks": [
-    { "label": "Tutorials", "href": "/tutorials/" },
-    { "label": "RSS", "href": "/rss.xml" }
+    {
+      "label": "Tutorials",
+      "href": "/tutorials/"
+    },
+    {
+      "label": "RSS",
+      "href": "/rss.xml"
+    }
   ]
 }

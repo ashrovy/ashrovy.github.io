@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Button from '@/components/Button.astro';
 import Icon from '@/components/Icon.astro';
 import CommunityCTA from '@/components/CommunityCTA.astro';
-import { activeSocials, site } from '@/config/site';
+import { activeSocials, site, whatsappReady } from '@/config/site';
 
 const focus = [
   {
@@ -57,13 +57,53 @@ const focus = [
           </p>
         </div>
         <div class="about__ctas" data-reveal>
-          <Button href={site.dialogika.url} icon="arrow-up-right">Kunjungi Dialogika</Button>
-          <Button href="/insights/" variant="secondary" icon="arrow-right">Baca eksperimen</Button>
+          <Button href={whatsappReady ? site.community.whatsappInvite : '#community'} iconLeft="whatsapp">
+            Gabung grup WhatsApp
+          </Button>
+          <Button href={site.dialogika.url} variant="secondary" icon="arrow-up-right">Lihat Dialogika</Button>
         </div>
+
+        <aside id="dialogika" class="owner" aria-labelledby="owner-title" data-reveal>
+          {
+            site.dialogika.logo && (
+              <img
+                class="owner__logo"
+                src={site.dialogika.logo}
+                alt=""
+                width={site.dialogika.logoWidth}
+                height={site.dialogika.logoHeight}
+                loading="lazy"
+                decoding="async"
+              />
+            )
+          }
+          <div class="owner__text">
+            <p id="owner-title" class="owner__label">
+              <Icon name="check" size={14} />
+              {site.dialogika.ownershipLabel}
+            </p>
+            <p class="owner__note">{site.dialogika.ownershipNote}</p>
+            <a class="owner__link" href={site.dialogika.url} target="_blank" rel="noopener noreferrer">
+              {new URL(site.dialogika.url).hostname.replace(/^www\./, '')}
+              <Icon name="arrow-up-right" size={15} />
+              <span class="visually-hidden">(membuka tab baru)</span>
+            </a>
+          </div>
+        </aside>
       </div>
 
       <figure class="about__photo" data-reveal>
-        <img src={site.photo.src} alt={site.photo.alt} width="800" height="1000" loading="lazy" decoding="async" />
+        <img
+          src={site.photo.src}
+          srcset={site.photo.srcSmall ? `${site.photo.srcSmall} 400w, ${site.photo.src} ${site.photo.width}w` : undefined}
+          sizes="(min-width: 900px) 400px, 100vw"
+          alt={site.photo.alt}
+          width={site.photo.width}
+          height={site.photo.height}
+          style={`object-position:${site.photo.position}`}
+          loading="lazy"
+          decoding="async"
+        />
       </figure>
     </div>
   </section>
@@ -118,6 +158,62 @@ const focus = [
   .about__text {
     display: grid;
     gap: var(--space-5);
+  }
+
+  /* "Usaha milik saya" — dedicated, linkable (#dialogika) ownership statement */
+  .owner {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    background: var(--navy-950);
+    border: 1px solid var(--dialogika-card-border);
+    border-radius: var(--radius-lg);
+    color: var(--white);
+    scroll-margin-top: 6rem;
+  }
+
+  .owner__logo {
+    width: auto;
+    height: 1.75rem;
+    max-width: 100%;
+  }
+
+  .owner__text {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .owner__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--dialogika-yellow);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .owner__note {
+    color: var(--dialogika-card-text);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .owner__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    justify-self: start;
+    color: var(--white);
+    font-weight: var(--weight-bold);
+    text-decoration: underline;
+    text-decoration-color: var(--dialogika-yellow);
+    text-underline-offset: 0.25em;
+  }
+
+  .owner__link:hover {
+    color: var(--dialogika-yellow);
   }
 
   .about__title {
@@ -201,6 +297,8 @@ const focus = [
     border-radius: var(--radius-md);
     background: var(--color-surface-soft);
     color: var(--color-link);
+    border: 1px solid var(--tile-border);
+    box-shadow: var(--tile-shadow);
   }
 
   .connect {

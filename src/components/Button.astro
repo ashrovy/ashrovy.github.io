@@ -50,28 +50,37 @@ const classes = ['btn', `btn--${variant}`, `btn--${size}`, className];
 }
 
 <style>
+  /*
+   * Raised ("timbul") buttons — inspired by classic embossed CSS buttons:
+   * vertical gradient, inset top highlight, solid border, text-shadow,
+   * plus a solid bottom "ledge" so the button sits above the page.
+   * Pressing sinks it into the ledge. All values come from tokens.css.
+   */
   .btn {
+    --ledge: var(--btn-ledge);
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
+    min-height: 2.75rem;
     border: 1px solid transparent;
-    border-radius: var(--radius-full);
-    font-weight: var(--weight-semibold);
+    border-radius: var(--radius-btn);
+    font-weight: var(--weight-bold);
     line-height: 1;
+    letter-spacing: -0.005em;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
+    user-select: none;
+    margin-bottom: var(--ledge);
+    -webkit-tap-highlight-color: transparent;
+    transform: translateY(0);
     transition:
-      background-color var(--duration-fast) ease,
-      border-color var(--duration-fast) ease,
-      color var(--duration-fast) ease,
-      transform var(--duration-fast) ease,
-      box-shadow var(--duration-fast) ease;
-  }
-
-  .btn:active:not(.is-disabled) {
-    transform: translateY(1px);
+      transform 120ms var(--ease-out),
+      box-shadow 120ms var(--ease-out),
+      background-position var(--duration-base) ease,
+      filter var(--duration-fast) ease;
   }
 
   .btn :global(.icon) {
@@ -83,63 +92,111 @@ const classes = ['btn', `btn--${variant}`, `btn--${size}`, className];
   }
 
   .btn--sm {
-    padding: 0.55rem 0.95rem;
+    min-height: 2.5rem;
+    padding: 0.6rem 1rem;
     font-size: var(--text-sm);
+    --ledge: 3px;
   }
 
   .btn--md {
-    padding: 0.8rem 1.3rem;
+    padding: 0.8rem 1.35rem;
     font-size: var(--text-sm);
   }
 
   .btn--lg {
-    padding: 1rem 1.6rem;
+    min-height: 3.25rem;
+    padding: 1rem 1.65rem;
     font-size: var(--text-base);
+    --ledge: 5px;
   }
 
+  /* ---- Primary: blue, embossed ---- */
   .btn--primary {
-    background: var(--color-primary);
     color: var(--color-on-primary);
-    box-shadow: 0 6px 16px -8px rgb(37 99 235 / 0.6);
+    border-color: var(--btn-primary-border);
+    /* 200% tall gradient: hover slides it to reverse the light, like the reference button */
+    background: linear-gradient(to bottom, var(--btn-primary-top) 0%, var(--btn-primary-bottom) 50%, var(--btn-primary-top) 100%);
+    background-size: 100% 200%;
+    background-position: 0 0;
+    text-shadow: var(--btn-primary-text-shadow);
+    box-shadow:
+      inset 0 1px 0 0 var(--btn-primary-highlight),
+      0 var(--ledge) 0 0 var(--btn-primary-ledge),
+      var(--btn-primary-glow);
   }
 
   .btn--primary:hover {
-    background: var(--color-primary-hover);
+    background-position: 0 100%;
   }
 
+  /* ---- Secondary: white, embossed ---- */
   .btn--secondary {
-    background: var(--color-surface);
-    border-color: var(--color-border-strong);
-    color: var(--color-text);
+    color: var(--btn-secondary-text);
+    border-color: var(--btn-secondary-border);
+    background: linear-gradient(to bottom, var(--btn-secondary-top) 0%, var(--btn-secondary-bottom) 100%);
+    box-shadow:
+      inset 0 1px 0 0 var(--btn-secondary-highlight),
+      0 var(--ledge) 0 0 var(--btn-secondary-ledge),
+      var(--btn-secondary-glow);
   }
 
   .btn--secondary:hover {
-    border-color: var(--color-link);
+    filter: brightness(1.03);
     color: var(--color-link);
   }
 
+  /* ---- Inverse: on deep-blue blocks ---- */
+  .btn--inverse {
+    color: var(--blue-900);
+    border-color: var(--btn-inverse-border);
+    background: linear-gradient(to bottom, var(--white) 0%, var(--btn-inverse-bottom) 100%);
+    box-shadow:
+      inset 0 1px 0 0 var(--white),
+      0 var(--ledge) 0 0 var(--btn-inverse-ledge),
+      var(--btn-inverse-glow);
+  }
+
+  .btn--inverse:hover {
+    filter: brightness(1.04);
+  }
+
+  /* Press: sink into the ledge (all raised variants) */
+  .btn:is(.btn--primary, .btn--secondary, .btn--inverse):active:not(.is-disabled) {
+    transform: translateY(var(--ledge));
+    box-shadow:
+      inset 0 2px 4px 0 rgb(0 0 0 / 0.18),
+      0 0 0 0 transparent;
+    filter: brightness(0.97);
+  }
+
+  /* ---- Ghost: text link, intentionally flat ---- */
   .btn--ghost {
+    min-height: auto;
+    margin-bottom: 0;
     background: transparent;
     color: var(--color-link);
     padding-inline: 0.25rem;
+    font-weight: var(--weight-semibold);
   }
 
   .btn--ghost:hover {
     text-decoration: underline;
   }
 
-  .btn--inverse {
-    background: var(--white);
-    color: var(--blue-900);
-  }
-
-  .btn--inverse:hover {
-    background: var(--blue-50);
-  }
-
-  .is-disabled {
+  /* ---- Disabled (missing link): flat, no ledge, honest label ---- */
+  .is-disabled,
+  .is-disabled:hover {
     cursor: not-allowed;
-    opacity: 0.55;
-    box-shadow: none;
+    opacity: 0.6;
+    transform: none;
+    filter: none;
+    background-position: 0 0;
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn:active:not(.is-disabled) {
+      transform: none;
+    }
   }
 </style>
