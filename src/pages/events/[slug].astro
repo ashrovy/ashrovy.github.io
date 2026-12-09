@@ -1,0 +1,241 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import RelatedContent from '@/components/RelatedContent.astro';
+import { formatDate, formatPrice, getEvents, type Event } from '@/lib/content';
+import { EVENT_STATUS, EVENT_TYPES, LEARNING_TRACKS } from '@/config/taxonomy';
+
+export const getStaticPaths = (async () => {
+  const { all, past } = await getEvents();
+  return all.map((event) => ({ params: { slug: event.id }, props: { event, isPast: past.includes(event) } }));
+}) satisfies GetStaticPaths;
+
+const { event, isPast } = Astro.props as { event: Event; isPast: boolean };
+const d = event.data;
+const { Content } = await render(event);
+const dateLabel = d.endDate ? `${formatDate(d.startDate)} – ${formatDate(d.endDate)}` : formatDate(d.startDate);
+const place = d.location.mode === 'online' ? 'Online' : [d.location.name, d.location.city].filter(Boolean).join(', ');
+const canRegister = !isPast && d.status === 'scheduled' && d.registrationUrl !== '';
+const doc = d.documentation;
+const hasDocs = doc.photos.length > 0 || doc.recapUrl || doc.videoUrl;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: d.title,
+  description: d.description,
+  startDate: d.startDate.toISOString(),
+  endDate: (d.endDate ?? d.startDate).toISOString(),
+  eventAttendanceMode:
+    d.location.mode === 'online'
+      ? 'https://schema.org/OnlineEventAttendanceMode'
+      : d.location.mode === 'hybrid'
+        ? 'https://schema.org/MixedEventAttendanceMode'
+        : 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@type': 'Place', name: d.location.name, address: d.location.city },
+};
+---
+
+<BaseLayout title={d.title} description={d.description} image={d.poster || undefined} jsonLd={jsonLd}>
+  <article class="section event">
+    <div class="container">
+      <Breadcrumb items={[{ label: 'Events', href: '/events/' }, { label: d.title }]} />
+
+      <div class="event__layout">
+        <div class="event__main">
+          <header class="event__head" data-reveal>
+            <p class="eyebrow">
+              {EVENT_TYPES[d.type]}{d.track && ` · ${LEARNING_TRACKS[d.track]}`}
+            </p>
+            <h1 class="event__title">{d.title}</h1>
+            <p class="event__desc">{d.description}</p>
+          </header>
+
+          {
+            d.poster && (
+              <figure class="event__poster">
+                <img src={d.poster} alt={`Poster ${d.title}`} loading="lazy" decoding="async" />
+              </figure>
+            )
+          }
+
+          <div class="prose"><Content /></div>
+
+          {
+            hasDocs && (
+              <section class="event__docs" id="dokumentasi" aria-labelledby="docs-title">
+                <h2 id="docs-title">Dokumentasi</h2>
+                {doc.photos.length > 0 && (
+                  <ul role="list" class="event__photos">
+                    {doc.photos.map((p) => (
+                      <li>
+                        <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div class="event__doc-links">
+                  {doc.recapUrl && <Button href={doc.recapUrl} variant="secondary" iconLeft="file">Baca rekap</Button>}
+                  {doc.videoUrl && <Button href={doc.videoUrl} variant="secondary" iconLeft="youtube">Tonton video</Button>}
+                </div>
+              </section>
+            )
+          }
+        </div>
+
+        <aside class="event__aside">
+          <div class="info-box" data-reveal>
+            <ul role="list" class="info-box__list">
+              <li><Icon name="calendar" size={18} /><span><strong>Tanggal</strong>{dateLabel}</span></li>
+              {d.time && <li><Icon name="clock" size={18} /><span><strong>Waktu</strong>{d.time}</span></li>}
+              <li>
+                <Icon name="map-pin" size={18} />
+                <span>
+                  <strong>Lokasi</strong>
+                  {d.location.mapUrl ? <a href={d.location.mapUrl} target="_blank" rel="noopener noreferrer">{place}</a> : place}
+                </span>
+              </li>
+              <li><Icon name="ticket" size={18} /><span><strong>Harga</strong>{formatPrice(d.price)}</span></li>
+              {d.quota && <li><Icon name="users" size={18} /><span><strong>Kuota</strong>{d.quota} peserta</span></li>}
+              <li><Icon name="tag" size={18} /><span><strong>Status</strong>{isPast ? 'Selesai' : EVENT_STATUS[d.status]}</span></li>
+            </ul>
+            {
+              canRegister ? (
+                <Button href={d.registrationUrl} size="lg" icon="arrow-up-right">Daftar sekarang</Button>
+              ) : (
+                <Button size="lg" disabled>{isPast ? 'Event telah selesai' : 'Pendaftaran belum dibuka'}</Button>
+              )
+            }
+          </div>
+          <RelatedContent related={d.relatedContent} products={d.relatedProducts} />
+        </aside>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .event {
+    padding-top: var(--space-8);
+  }
+
+  .event__layout {
+    display: grid;
+    gap: var(--space-12);
+    margin-top: var(--space-8);
+  }
+
+  .event__main {
+    display: grid;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .event__head {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .event__title {
+    font-size: var(--text-3xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tighter);
+  }
+
+  .event__desc {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  .event__poster {
+    margin: 0;
+  }
+
+  .event__poster img {
+    border-radius: var(--radius-lg);
+  }
+
+  .event__docs {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .event__docs h2 {
+    font-size: var(--text-xl);
+  }
+
+  .event__photos {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  }
+
+  .event__photos img {
+    aspect-ratio: 3 / 2;
+    width: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  .event__doc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .event__aside {
+    display: grid;
+    gap: var(--space-8);
+    align-content: start;
+  }
+
+  .info-box {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .info-box__list {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .info-box__list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .info-box__list :global(.icon) {
+    color: var(--color-link);
+    margin-top: 2px;
+  }
+
+  .info-box__list strong {
+    display: block;
+    color: var(--color-text-muted);
+    font-weight: var(--weight-medium);
+    font-size: var(--text-xs);
+  }
+
+  @media (min-width: 960px) {
+    .event__layout {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: var(--space-16);
+    }
+
+    .event__aside {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-6));
+    }
+  }
+</style>

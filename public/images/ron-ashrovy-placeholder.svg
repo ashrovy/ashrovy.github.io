@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder foto Ron Ashrovy">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFF6FF"/><stop offset="1" stop-color="#DBEAFE"/></linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="400" cy="400" r="150" fill="#BFDBFE"/>
+  <path d="M130 1000c0-170 120-300 270-300s270 130 270 300Z" fill="#BFDBFE"/>
+  <text x="400" y="430" text-anchor="middle" font-family="system-ui, sans-serif" font-size="96" font-weight="700" fill="#1E3A8A">RA</text>
+  <text x="400" y="930" text-anchor="middle" font-family="system-ui, sans-serif" font-size="28" fill="#1E3A8A" opacity=".7">Foto segera diganti</text>
+</svg>

@@ -1,0 +1,79 @@
+{
+  "$comment": "Homepage copy. Change wording here; layout lives in src/pages/index.astro.",
+  "hero": {
+    "eyebrow": "Ron Ashrovy · Founder Dialogika",
+    "headline": "AI untuk Kerja Nyata.",
+    "subheadline": "Saya Ron Ashrovy, Founder Dialogika yang senang bereksperimen dengan AI, automation, dan teknologi untuk menyelesaikan pekerjaan sehari-hari.",
+    "supporting": "Saya membangun, menguji, dan membagikan apa yang benar-benar bisa digunakan.",
+    "primaryCta": { "label": "Explore AI Skills", "href": "/skills/" },
+    "secondaryCta": { "label": "Join Community", "href": "#community" }
+  },
+  "ecosystem": {
+    "eyebrow": "Ekosistem",
+    "title": "Explore My Ecosystem",
+    "intro": "Semua yang saya bangun, uji, dan bagikan — dalam satu tempat.",
+    "cards": [
+      {
+        "id": "skills",
+        "title": "AI Skill Store",
+        "description": "Kumpulan Claude Skills dan AI workflow yang siap digunakan tanpa harus membangun semuanya dari nol.",
+        "href": "/skills/",
+        "cta": "Lihat skills",
+        "icon": "sparkles",
+        "size": "large"
+      },
+      {
+        "id": "events",
+        "title": "Workshop & Kopdar",
+        "description": "Belajar implementasi AI melalui diskusi, workshop, dan praktik langsung.",
+        "href": "/events/",
+        "cta": "Lihat jalur belajar",
+        "icon": "calendar",
+        "size": "medium"
+      },
+      {
+        "id": "insights",
+        "title": "Experiments & Insights",
+        "description": "Dokumentasi eksperimen AI, tutorial, automation, dan hasil implementasi dalam bisnis.",
+        "href": "/insights/",
+        "cta": "Baca catatan",
+        "icon": "flask",
+        "size": "medium"
+      },
+      {
+        "id": "community",
+        "title": "Join AI Community",
+        "description": "Komunitas WhatsApp untuk berdiskusi, berbagi eksperimen, dan belajar implementasi AI bersama.",
+        "href": "#community",
+        "cta": "Gabung komunitas",
+        "icon": "users",
+        "size": "medium"
+      },
+      {
+        "id": "dialogika",
+        "title": "Dialogika",
+        "description": "Perusahaan yang saya bangun untuk membantu orang mengembangkan kemampuan public speaking dan komunikasi.",
+        "href": "https://www.dialogika.co",
+        "cta": "Kunjungi dialogika.co",
+        "icon": "mic",
+        "size": "medium",
+        "external": true
+      }
+    ]
+  },
+  "community": {
+    "eyebrow": "Komunitas",
+    "title": "Belajar dan Bereksperimen dengan AI Bersama.",
+    "description": "Tempat berbagi eksperimen, workflow, tools, dan implementasi AI untuk pekerjaan sehari-hari.",
+    "cta": "Join WhatsApp Community",
+    "points": ["Eksperimen & workflow nyata", "Tools yang sedang diuji", "Info workshop & kopdar lebih dulu"]
+  },
+  "about": {
+    "eyebrow": "Tentang",
+    "title": "Membangun sambil belajar, lalu membagikannya.",
+    "body": [
+      "Saya Founder & CEO Dialogika, perusahaan yang membantu orang berani dan terampil berbicara di depan umum.",
+      "Di luar itu, saya menghabiskan banyak waktu untuk bereksperimen dengan AI: membangun skill, agent, dan automation yang saya pakai sendiri untuk bekerja. Website ini adalah catatan terbuka dari proses itu."
+    ]
+  }
+}

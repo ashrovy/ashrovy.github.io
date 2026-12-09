@@ -1,0 +1,74 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import SkillCard from '@/components/SkillCard.astro';
+import EmptyState from '@/components/EmptyState.astro';
+import Button from '@/components/Button.astro';
+import { getSkills } from '@/lib/content';
+import { SKILL_STATUS } from '@/config/taxonomy';
+
+const skills = await getSkills();
+const statuses = Object.entries(SKILL_STATUS).filter(([key]) => skills.some((s) => s.data.status === key));
+---
+
+<BaseLayout
+  title="AI Skills"
+  description="Katalog Claude Skills dan AI workflow siap pakai dari Ron Ashrovy — untuk riset, konten, dan automation kerja harian."
+>
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        as="h1"
+        eyebrow="AI Skill Store"
+        title="AI Skills"
+        intro="Claude Skills dan AI workflow yang siap digunakan tanpa harus membangun semuanya dari nol. Setiap skill dilengkapi tutorial instalasi dan dokumentasi."
+      />
+
+      {
+        statuses.length > 1 && (
+          <div class="filters" role="group" aria-label="Filter status" data-filter-group="status">
+            <button class="chip" type="button" aria-pressed="true" data-filter-value="all">Semua</button>
+            {statuses.map(([key, label]) => (
+              <button class="chip" type="button" aria-pressed="false" data-filter-value={key}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="grid grid--3" data-filter-list>
+        {skills.map((s) => <SkillCard skill={s} headingLevel="h2" />)}
+        <EmptyState
+          icon="sparkles"
+          class={skills.length % 3 === 1 ? 'span-2' : undefined}
+          title="Skill berikutnya sedang disiapkan"
+          description="Ingin tahu lebih dulu saat skill baru rilis? Gabung komunitasnya."
+        >
+          <Button href="/#community" variant="secondary" size="sm">Join Community</Button>
+        </EmptyState>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const group = document.querySelector<HTMLElement>('[data-filter-group="status"]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-filter-list] [data-status]');
+  group?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter-value]');
+    if (!btn) return;
+    group.querySelectorAll('[data-filter-value]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    const v = btn.dataset.filterValue;
+    cards.forEach((c) => (c.hidden = v !== 'all' && c.dataset.status !== v));
+  });
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-8);
+  }
+</style>

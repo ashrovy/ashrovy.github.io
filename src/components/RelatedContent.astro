@@ -1,0 +1,103 @@
+---
+/**
+ * "Terkait" block for detail pages. Resolves `relatedContent` ("collection/id")
+ * and `relatedProducts` (skill refs) into links.
+ */
+import { resolveProducts, resolveRelated, urlFor } from '@/lib/content';
+import Icon from './Icon.astro';
+
+interface Props {
+  related?: string[];
+  products?: { id: string }[];
+  title?: string;
+}
+const { related = [], products = [], title = 'Terkait' } = Astro.props;
+
+const label: Record<string, string> = { skills: 'AI Skill', insights: 'Insight', events: 'Event', tutorials: 'Tutorial' };
+const icon: Record<string, string> = { skills: 'sparkles', insights: 'flask', events: 'calendar', tutorials: 'book' };
+
+const items = [
+  ...(await resolveProducts(products)).map((e) => ({ collection: 'skills', id: e.id, title: e.data.title })),
+  ...(await resolveRelated(related)).map(({ collection, entry }) => ({ collection, id: entry.id, title: entry.data.title })),
+].filter((item, i, arr) => arr.findIndex((x) => x.collection === item.collection && x.id === item.id) === i);
+---
+
+{
+  items.length > 0 && (
+    <aside class="related" aria-labelledby="related-title">
+      <h2 id="related-title" class="related__title">{title}</h2>
+      <ul role="list" class="related__list">
+        {items.map((item) => (
+          <li>
+            <a href={urlFor(item.collection as never, item.id)} class="related__item">
+              <span class="related__icon"><Icon name={icon[item.collection] ?? 'file'} size={18} /></span>
+              <span>
+                <span class="related__kind">{label[item.collection]}</span>
+                <span class="related__name">{item.title}</span>
+              </span>
+              <Icon name="arrow-right" size={16} class="related__arrow" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}
+
+<style>
+  .related {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .related__title {
+    font-size: var(--text-lg);
+  }
+
+  .related__list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .related__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color var(--duration-fast) ease;
+  }
+
+  .related__item:hover {
+    border-color: var(--color-link);
+  }
+
+  .related__icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-soft);
+    color: var(--color-link);
+  }
+
+  .related__kind {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .related__name {
+    font-weight: var(--weight-semibold);
+  }
+
+  .related__item :global(.related__arrow) {
+    color: var(--color-text-subtle);
+  }
+</style>

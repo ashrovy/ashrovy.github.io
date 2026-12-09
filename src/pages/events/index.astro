@@ -1,0 +1,179 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import LearningPaths from '@/components/LearningPaths.astro';
+import EventCard from '@/components/EventCard.astro';
+import EmptyState from '@/components/EmptyState.astro';
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import { getEvents, urlFor } from '@/lib/content';
+
+const { upcoming, past } = await getEvents();
+const kopdar = upcoming.filter((e) => e.data.type === 'kopdar');
+const documented = past.filter((e) => e.data.documentation.photos.length || e.data.documentation.recapUrl || e.data.documentation.videoUrl);
+---
+
+<BaseLayout
+  title="Workshop & Events"
+  description="Workshop, kopdar, dan jalur belajar implementasi AI bersama Ron Ashrovy — dari AI Discovery sampai AI System Builder."
+>
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        as="h1"
+        eyebrow="Workshop & Kopdar"
+        title="Belajar AI lewat praktik langsung"
+        intro="Diskusi, workshop, dan kopdar untuk mengimplementasikan AI di pekerjaan nyata. Pilih jalur yang sesuai dengan titik awalmu."
+      />
+      <LearningPaths />
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="upcoming-title">
+    <div class="container">
+      <SectionHeader id="upcoming-title" eyebrow="Jadwal" title="Upcoming Events" />
+      {
+        upcoming.length ? (
+          <div class="event-list">{upcoming.map((e) => <EventCard event={e} />)}</div>
+        ) : (
+          <EmptyState
+            icon="calendar"
+            title="Belum ada jadwal yang diumumkan"
+            description="Jadwal workshop berikutnya akan diumumkan di halaman ini dan lebih dulu di komunitas WhatsApp."
+          >
+            <Button href="/#community" variant="secondary" size="sm">Join Community</Button>
+          </EmptyState>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="kopdar-title" id="kopdar">
+    <div class="container kopdar">
+      <div data-reveal>
+        <span class="eyebrow">Kopdar AI</span>
+        <h2 id="kopdar-title" class="kopdar__title">Ngobrol santai, bawa laptop, pulang bawa workflow.</h2>
+      </div>
+      <div class="kopdar__body" data-reveal>
+        <p>
+          Kopdar AI adalah pertemuan informal untuk berbagi eksperimen, mencoba tools bersama, dan saling membantu
+          memecahkan masalah implementasi AI di pekerjaan masing-masing.
+        </p>
+        {
+          kopdar.length ? (
+            <div class="event-list">{kopdar.map((e) => <EventCard event={e} />)}</div>
+          ) : (
+            <p class="muted">Kopdar berikutnya belum dijadwalkan. Lokasi dan tanggal diumumkan di komunitas.</p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="past-title">
+    <div class="container">
+      <SectionHeader id="past-title" eyebrow="Arsip" title="Past Events" />
+      {
+        past.length ? (
+          <div class="event-list">{past.map((e) => <EventCard event={e} past />)}</div>
+        ) : (
+          <EmptyState icon="clock" title="Belum ada event yang selesai" description="Arsip event akan tampil di sini." />
+        )
+      }
+
+      <h3 class="docs-title" id="documentation">Event Documentation</h3>
+      {
+        documented.length ? (
+          <ul role="list" class="docs-grid">
+            {documented.map((e) => {
+              const cover = e.data.documentation.photos[0];
+              return (
+                <li class="doc" data-reveal>
+                  <a href={`${urlFor('events', e.id)}#dokumentasi`}>
+                    {cover ? (
+                      <img src={cover.src} alt={cover.alt} loading="lazy" decoding="async" width="600" height="400" />
+                    ) : (
+                      <span class="doc__ph"><Icon name="image" size={28} /></span>
+                    )}
+                    <span class="doc__title">{e.data.title}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <EmptyState icon="image" title="Dokumentasi belum tersedia" description="Foto, rekap, dan video setiap event akan dikumpulkan di sini." />
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .event-list {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .kopdar {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .kopdar__title {
+    margin-top: var(--space-3);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-snug);
+  }
+
+  .kopdar__body {
+    display: grid;
+    gap: var(--space-5);
+    font-size: var(--text-md);
+  }
+
+  .docs-title {
+    margin: var(--space-16) 0 var(--space-5);
+    font-size: var(--text-xl);
+  }
+
+  .docs-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
+
+  .doc a {
+    display: grid;
+    gap: var(--space-2);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .doc img,
+  .doc__ph {
+    aspect-ratio: 3 / 2;
+    width: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
+  }
+
+  .doc__ph {
+    display: grid;
+    place-items: center;
+    color: var(--color-link);
+  }
+
+  .doc__title {
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 900px) {
+    .kopdar {
+      grid-template-columns: 1fr 1.2fr;
+      gap: var(--space-16);
+    }
+  }
+</style>

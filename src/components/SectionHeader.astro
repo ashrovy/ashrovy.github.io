@@ -1,0 +1,67 @@
+---
+import Button from './Button.astro';
+interface Props {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  as?: 'h1' | 'h2';
+  link?: { label: string; href: string };
+  align?: 'left' | 'center';
+  /** id for the heading, so sections can use aria-labelledby */
+  id?: string;
+}
+const { eyebrow, title, intro, as: Tag = 'h2', link, align = 'left', id } = Astro.props;
+---
+
+<header class:list={['section-header', `section-header--${align}`]} data-reveal>
+  <div class="section-header__text">
+    {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+    <Tag id={id} class:list={['section-header__title', { 'is-page-title': Tag === 'h1' }]}>{title}</Tag>
+    {intro && <p class="section-header__intro">{intro}</p>}
+  </div>
+  {
+    link && (
+      <Button href={link.href} variant="secondary" icon="arrow-right" class="section-header__link">
+        {link.label}
+      </Button>
+    )
+  }
+</header>
+
+<style>
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-bottom: var(--space-10);
+  }
+
+  .section-header--center {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .section-header__text {
+    max-width: 44rem;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .section-header__title {
+    font-size: var(--text-3xl);
+    letter-spacing: var(--tracking-tighter);
+    line-height: var(--leading-tight);
+  }
+
+  .section-header__title.is-page-title {
+    font-size: var(--text-display);
+  }
+
+  .section-header__intro {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+    line-height: var(--leading-normal);
+  }
+</style>

@@ -1,0 +1,284 @@
+---
+import { site } from '@/config/site';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import Button from './Button.astro';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <Logo />
+
+    <nav class="site-nav" aria-label="Navigasi utama">
+      <ul role="list" class="site-nav__list">
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={item.href} class="site-nav__link" aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti ke mode gelap">
+        <Icon name="moon" size={18} class="theme-icon theme-icon--moon" />
+        <Icon name="sun" size={18} class="theme-icon theme-icon--sun" />
+      </button>
+      <Button href="/#community" size="sm" class="site-header__cta">Join Community</Button>
+      <button
+        class="icon-btn menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Buka menu"
+        data-menu-toggle
+      >
+        <Icon name="menu" size={22} class="menu-icon--open" />
+        <Icon name="close" size={22} class="menu-icon--close" />
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+    <nav aria-label="Navigasi seluler" class="container">
+      <ul role="list" class="mobile-nav__list">
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={item.href} class="mobile-nav__link" aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+                <Icon name="arrow-right" size={18} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <Button href="/#community" size="lg" class="mobile-nav__cta" iconLeft="whatsapp">Join Community</Button>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const panel = document.querySelector<HTMLElement>('[data-mobile-nav]');
+
+  const setOpen = (open: boolean) => {
+    if (!toggle || !panel) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+    panel.hidden = !open;
+    document.documentElement.classList.toggle('menu-open', open);
+  };
+
+  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  panel?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
+  matchMedia('(min-width: 960px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  // Header gets a border once the page scrolls.
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Theme toggle (initial theme is set inline in <head> to avoid a flash).
+  const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const syncLabel = () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    themeBtn?.setAttribute('aria-label', dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
+  };
+  syncLabel();
+  themeBtn?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('theme', next);
+    syncLabel();
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--duration-base) ease;
+  }
+
+  /* The blur lives on a pseudo-element: a backdrop-filter on the header itself
+     would become the containing block of the fixed mobile menu and clip it. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+  }
+
+  :global(html.menu-open) .site-header::before {
+    background: var(--color-bg);
+  }
+
+  .site-header.is-scrolled {
+    border-bottom-color: var(--color-border);
+  }
+
+  .site-header__inner {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  .site-nav__list {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .site-nav__link {
+    display: block;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+  }
+
+  .site-nav__link:hover {
+    color: var(--color-text);
+    background: var(--color-surface-muted);
+  }
+
+  .site-nav__link[aria-current='page'] {
+    color: var(--color-link);
+    background: var(--color-surface-soft);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .site-header__actions :global(.site-header__cta) {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) ease;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  :global(:root[data-theme='dark']) .icon-btn :global(.theme-icon--moon),
+  :global(:root:not([data-theme='dark'])) .icon-btn :global(.theme-icon--sun) {
+    display: none;
+  }
+
+  .menu-toggle :global(.menu-icon--close) {
+    display: none;
+  }
+
+  .menu-toggle[aria-expanded='true'] :global(.menu-icon--close) {
+    display: block;
+  }
+
+  .menu-toggle[aria-expanded='true'] :global(.menu-icon--open) {
+    display: none;
+  }
+
+  .mobile-nav {
+    position: fixed;
+    inset: var(--header-height) 0 0;
+    background: var(--color-bg);
+    overflow-y: auto;
+    padding-block: var(--space-6) var(--space-12);
+    animation: slide-in var(--duration-base) var(--ease-out);
+  }
+
+  .mobile-nav__list {
+    display: grid;
+    margin-bottom: var(--space-8);
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    text-decoration: none;
+  }
+
+  .mobile-nav__link[aria-current='page'] {
+    color: var(--color-link);
+  }
+
+  .mobile-nav :global(.mobile-nav__cta) {
+    width: 100%;
+  }
+
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .site-header__actions :global(.site-header__cta) {
+      display: inline-flex;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .site-nav {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .mobile-nav {
+      display: none;
+    }
+  }
+</style>

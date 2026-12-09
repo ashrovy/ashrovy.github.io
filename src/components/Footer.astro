@@ -1,0 +1,147 @@
+---
+import { site, activeSocials, whatsappReady } from '@/config/site';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <Logo inverse />
+      <p class="site-footer__tagline">{site.tagline}</p>
+      <p class="site-footer__desc">{site.description}</p>
+    </div>
+
+    <nav aria-label="Navigasi footer" class="site-footer__col">
+      <h2 class="site-footer__heading">Jelajahi</h2>
+      <ul role="list">
+        {
+          [...site.nav, ...site.footerLinks].map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-footer__col">
+      <h2 class="site-footer__heading">Terhubung</h2>
+      <ul role="list">
+        <li>
+          {
+            whatsappReady ? (
+              <a href={site.community.whatsappInvite} target="_blank" rel="noopener noreferrer">
+                <Icon name="whatsapp" size={16} /> WhatsApp Community
+              </a>
+            ) : (
+              <a href="/#community">
+                <Icon name="whatsapp" size={16} /> WhatsApp Community
+              </a>
+            )
+          }
+        </li>
+        <li>
+          <a href={site.dialogika.url} target="_blank" rel="noopener noreferrer">
+            <Icon name="mic" size={16} /> {site.dialogika.name}
+          </a>
+        </li>
+        {
+          activeSocials.map((s) => (
+            <li>
+              <a href={s.url} target="_blank" rel="noopener noreferrer me">
+                <Icon name={s.key} size={16} /> {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="container site-footer__bottom">
+    <p>© {year} {site.name}. Semua hak dilindungi.</p>
+    <p>Dibangun dengan Astro · Di-hosting di GitHub Pages</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--color-inverse-bg);
+    color: var(--slate-400);
+    padding-top: var(--space-20);
+    font-size: var(--text-sm);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    gap: var(--space-12);
+    grid-template-columns: 1fr;
+    padding-bottom: var(--space-16);
+  }
+
+  .site-footer__brand {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 26rem;
+    align-content: start;
+  }
+
+  .site-footer__tagline {
+    margin-top: var(--space-3);
+    color: var(--color-inverse-text);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .site-footer__desc {
+    line-height: var(--leading-normal);
+  }
+
+  .site-footer__heading {
+    margin-bottom: var(--space-4);
+    color: var(--color-inverse-text);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .site-footer__col ul {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--slate-300);
+    text-decoration: none;
+    transition: color var(--duration-fast) ease;
+  }
+
+  .site-footer a:hover {
+    color: var(--white);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-block: var(--space-6);
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    color: var(--slate-400);
+    font-size: var(--text-xs);
+  }
+
+  @media (min-width: 768px) {
+    .site-footer__grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+</style>

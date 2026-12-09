@@ -1,0 +1,46 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/Button.astro';
+---
+
+<BaseLayout title="Halaman tidak ditemukan" noindex>
+  <section class="section">
+    <div class="container container--narrow nf">
+      <p class="nf__code">404</p>
+      <h1 class="nf__title">Halaman ini belum ada — atau sudah dipindahkan.</h1>
+      <p class="muted">Mungkin eksperimennya belum selesai. Coba mulai dari sini:</p>
+      <div class="nf__ctas">
+        <Button href="/" icon="arrow-right">Ke beranda</Button>
+        <Button href="/insights/" variant="secondary">Insights</Button>
+        <Button href="/skills/" variant="secondary">AI Skills</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+    padding-block: var(--space-12);
+  }
+
+  .nf__code {
+    font-size: var(--text-display);
+    font-weight: var(--weight-extrabold);
+    color: var(--color-link);
+    line-height: 1;
+    letter-spacing: var(--tracking-tighter);
+  }
+
+  .nf__title {
+    font-size: var(--text-2xl);
+  }
+
+  .nf__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+</style>

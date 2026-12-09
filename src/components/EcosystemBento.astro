@@ -1,0 +1,262 @@
+---
+/**
+ * "Explore My Ecosystem" bento grid. Cards come from src/data/home.json →
+ * ecosystem.cards. Layout (desktop, 4 cols):
+ *   [ skills (2x2) ][ events ][ insights ]
+ *   [              ][ community (2x1)    ]
+ *   [ dialogika (4x1, wide)              ]
+ */
+import { home } from '@/config/site';
+import Icon from './Icon.astro';
+import SectionHeader from './SectionHeader.astro';
+import { isExternal } from '@/lib/content';
+const e = home.ecosystem;
+---
+
+<section class="section" aria-labelledby="ecosystem-title">
+  <div class="container">
+    <SectionHeader id="ecosystem-title" eyebrow={e.eyebrow} title={e.title} intro={e.intro} />
+    <ul role="list" class="bento">
+      {
+        e.cards.map((card, i) => {
+          const external = card.external ?? isExternal(card.href);
+          return (
+            <li class:list={['bento__item', `bento__item--${card.id}`]} data-reveal style={`--reveal-delay:${i * 70}ms`}>
+              <a
+                href={card.href}
+                class="bento__card"
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+              >
+                <span class="bento__icon">
+                  <Icon name={card.icon} size={22} />
+                </span>
+                <span class="bento__text">
+                  <span class="bento__title">{card.title}</span>
+                  <span class="bento__desc">{card.description}</span>
+                </span>
+                <span class="bento__cta">
+                  {card.cta}
+                  <Icon name={external ? 'arrow-up-right' : 'arrow-right'} size={16} />
+                </span>
+                {card.id === 'skills' && (
+                  <span class="bento__deco" aria-hidden="true">
+                    <span>SKILL.md</span>
+                    <span>workflow/</span>
+                    <span>agent.run()</span>
+                  </span>
+                )}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .bento {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: 1fr;
+  }
+
+  .bento__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    height: 100%;
+    min-height: 13rem;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    overflow: hidden;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) ease;
+  }
+
+  .bento__card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--color-border-strong);
+  }
+
+  .bento__icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
+    color: var(--color-link);
+  }
+
+  .bento__text {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .bento__title {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-snug);
+  }
+
+  .bento__desc {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+  }
+
+  .bento__cta {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-link);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .bento__cta :global(.icon) {
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .bento__card:hover .bento__cta :global(.icon) {
+    transform: translateX(3px);
+  }
+
+  /* --- Featured card: AI Skill Store --- */
+  .bento__item--skills .bento__card {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--white);
+  }
+
+  .bento__item--skills .bento__icon {
+    background: rgb(255 255 255 / 0.14);
+    color: var(--white);
+  }
+
+  .bento__item--skills .bento__title {
+    font-size: var(--text-2xl);
+  }
+
+  .bento__item--skills .bento__desc {
+    color: var(--blue-100);
+    font-size: var(--text-base);
+    max-width: 26rem;
+  }
+
+  .bento__item--skills .bento__cta {
+    color: var(--white);
+  }
+
+  .bento__deco {
+    display: none;
+    position: absolute;
+    right: var(--space-6);
+    top: var(--space-6);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .bento__deco span {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: var(--radius-sm);
+    background: rgb(255 255 255 / 0.08);
+    color: var(--blue-100);
+  }
+
+  .bento__deco span:nth-child(2) {
+    margin-right: 1.25rem;
+  }
+
+  /* --- Dialogika card: subtle nod to Dialogika's own navy + yellow --- */
+  .bento__item--dialogika .bento__card {
+    background: var(--dialogika-navy);
+    border-color: var(--dialogika-navy);
+    color: var(--white);
+  }
+
+  .bento__item--dialogika .bento__icon {
+    background: var(--dialogika-yellow);
+    color: var(--dialogika-navy);
+  }
+
+  .bento__item--dialogika .bento__desc {
+    color: #c7d4ef;
+  }
+
+  .bento__item--dialogika .bento__cta {
+    color: var(--dialogika-yellow);
+  }
+
+  @media (min-width: 640px) {
+    .bento {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .bento__item--skills,
+    .bento__item--dialogika {
+      grid-column: 1 / -1;
+    }
+
+    .bento__deco {
+      display: flex;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bento {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, minmax(14rem, auto));
+      grid-auto-rows: auto;
+    }
+
+    .bento__item--skills {
+      grid-column: 1 / 3;
+      grid-row: 1 / 3;
+    }
+
+    .bento__item--skills .bento__card {
+      padding: var(--space-8);
+    }
+
+    .bento__item--skills .bento__title {
+      font-size: var(--text-3xl);
+      letter-spacing: var(--tracking-tighter);
+    }
+
+    .bento__item--community {
+      grid-column: 3 / 5;
+    }
+
+    .bento__item--dialogika {
+      grid-column: 1 / -1;
+    }
+
+    .bento__item--dialogika .bento__card {
+      flex-direction: row;
+      align-items: center;
+      min-height: auto;
+    }
+
+    .bento__item--dialogika .bento__cta {
+      margin-top: 0;
+      margin-left: auto;
+    }
+  }
+</style>

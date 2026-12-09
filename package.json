@@ -1,0 +1,23 @@
+{
+  "name": "ashrovy-website",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ashrovy — AI untuk Kerja Nyata. Personal website & AI ecosystem of Ron Ashrovy.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "build:fast": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "new": "node scripts/new-content.mjs"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "astro": "^7.4.14",
+    "typescript": "^6.0.3"
+  }
+}

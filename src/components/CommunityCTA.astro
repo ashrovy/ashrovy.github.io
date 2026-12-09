@@ -1,0 +1,149 @@
+---
+/**
+ * WhatsApp community block. The invite link lives in src/data/site.json →
+ * community.whatsappInvite. While it is empty the button is shown disabled
+ * with an honest "segera dibuka" note instead of a fake link.
+ */
+import { home, site, whatsappReady } from '@/config/site';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+const c = home.community;
+---
+
+<section class="section" id="community" aria-labelledby="community-title">
+  <div class="container">
+    <div class="community" data-reveal>
+      <div class="community__text">
+        <span class="eyebrow community__eyebrow">{c.eyebrow}</span>
+        <h2 id="community-title" class="community__title">{c.title}</h2>
+        <p class="community__desc">{c.description}</p>
+        <ul role="list" class="community__points">
+          {c.points.map((p) => <li><Icon name="check" size={18} />{p}</li>)}
+        </ul>
+      </div>
+      <div class="community__action">
+        {
+          whatsappReady ? (
+            <Button href={site.community.whatsappInvite} variant="inverse" size="lg" iconLeft="whatsapp">
+              {c.cta}
+            </Button>
+          ) : (
+            <>
+              <Button variant="inverse" size="lg" iconLeft="whatsapp" disabled>
+                {c.cta}
+              </Button>
+              <p class="community__note">Link undangan segera dibuka.</p>
+            </>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .community {
+    position: relative;
+    display: grid;
+    gap: var(--space-10);
+    padding: clamp(2rem, 1.2rem + 4vw, 4.5rem);
+    border-radius: var(--radius-xl);
+    background: var(--blue-900);
+    color: var(--blue-50);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Soft decorative rings — subtle, no neon */
+  .community::before,
+  .community::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .community::before {
+    width: 520px;
+    height: 520px;
+    right: -160px;
+    top: -220px;
+    background: rgb(37 99 235 / 0.35);
+  }
+
+  .community::after {
+    width: 300px;
+    height: 300px;
+    right: 60px;
+    bottom: -200px;
+    background: rgb(56 189 248 / 0.12);
+  }
+
+  .community__text {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 38rem;
+  }
+
+  .community__eyebrow {
+    color: var(--blue-200);
+  }
+
+  .community__title {
+    font-size: var(--text-3xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tighter);
+    color: var(--white);
+  }
+
+  .community__desc {
+    font-size: var(--text-lg);
+    color: var(--blue-100);
+  }
+
+  .community__points {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .community__points li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--blue-100);
+  }
+
+  .community__points :global(.icon) {
+    color: var(--sky-400);
+  }
+
+  .community__action {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    align-content: end;
+  }
+
+  .community__action :global(.is-disabled) {
+    opacity: 0.75;
+  }
+
+  .community__note {
+    color: var(--blue-200);
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 900px) {
+    .community {
+      grid-template-columns: 1.6fr 1fr;
+      align-items: end;
+    }
+
+    .community__action {
+      justify-items: end;
+      text-align: right;
+    }
+  }
+</style>

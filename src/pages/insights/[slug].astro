@@ -1,0 +1,208 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import Icon from '@/components/Icon.astro';
+import Button from '@/components/Button.astro';
+import RelatedContent from '@/components/RelatedContent.astro';
+import { formatDate, getInsights, readingTime, type Insight } from '@/lib/content';
+import { INSIGHT_CATEGORIES, PLATFORMS } from '@/config/taxonomy';
+import { site } from '@/config/site';
+
+export const getStaticPaths = (async () => {
+  const insights = await getInsights();
+  return insights.map((insight) => ({ params: { slug: insight.id }, props: { insight } }));
+}) satisfies GetStaticPaths;
+
+const { insight } = Astro.props as { insight: Insight };
+const d = insight.data;
+const { Content } = await render(insight);
+const minutes = readingTime(insight.body, d.readingTime);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.publishedAt.toISOString(),
+  dateModified: (d.updatedAt ?? d.publishedAt).toISOString(),
+  author: { '@type': 'Person', name: site.name, url: site.url },
+  mainEntityOfPage: new URL(Astro.url.pathname, site.url).href,
+};
+---
+
+<BaseLayout
+  title={d.title}
+  description={d.description}
+  image={d.thumbnail || undefined}
+  type="article"
+  publishedAt={d.publishedAt}
+  updatedAt={d.updatedAt}
+  jsonLd={jsonLd}
+>
+  <article class="section article">
+    <div class="container container--narrow">
+      <Breadcrumb items={[{ label: 'Insights', href: '/insights/' }, { label: d.title }]} />
+
+      <header class="article__head" data-reveal>
+        <a href={`/insights/?category=${d.category}`} class="article__category">{INSIGHT_CATEGORIES[d.category]}</a>
+        <h1 class="article__title">{d.title}</h1>
+        <p class="article__desc">{d.description}</p>
+        <div class="article__meta">
+          <span>{site.name}</span>
+          <span aria-hidden="true">·</span>
+          <time datetime={d.publishedAt.toISOString()}>{formatDate(d.publishedAt)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{minutes} menit baca</span>
+          {d.updatedAt && <span class="article__updated">Diperbarui {formatDate(d.updatedAt)}</span>}
+        </div>
+      </header>
+
+      {
+        d.thumbnail && (
+          <figure class="article__cover">
+            <img src={d.thumbnail} alt={d.thumbnailAlt} width="1200" height="675" fetchpriority="high" />
+          </figure>
+        )
+      }
+
+      <div class="prose" data-reveal><Content /></div>
+
+      {
+        d.externalUrl && (
+          <p class="article__external">
+            <Button href={d.externalUrl} variant="secondary" icon="arrow-up-right">Baca versi aslinya</Button>
+          </p>
+        )
+      }
+
+      <footer class="article__footer">
+        {
+          d.distribution.length > 0 && (
+            <section class="distribution" aria-labelledby="dist-title">
+              <h2 id="dist-title" class="distribution__title">Juga dibagikan di</h2>
+              <ul role="list" class="distribution__list">
+                {d.distribution.map((p) => (
+                  <li>
+                    <a href={p.url} target="_blank" rel="noopener noreferrer" class="chip">
+                      <Icon name={p.platform} size={15} />
+                      {p.label ?? PLATFORMS[p.platform]}
+                      <Icon name="arrow-up-right" size={13} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          d.tags.length > 0 && (
+            <ul role="list" class="tags" aria-label="Tag">
+              {d.tags.map((t) => <li>#{t}</li>)}
+            </ul>
+          )
+        }
+
+        <RelatedContent related={d.relatedContent} products={d.relatedProducts} />
+
+        <a href="/insights/" class="back"><Icon name="arrow-left" size={16} /> Semua insights</a>
+      </footer>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article {
+    padding-top: var(--space-8);
+  }
+
+  .article__head {
+    display: grid;
+    gap: var(--space-4);
+    margin-block: var(--space-10);
+  }
+
+  .article__category {
+    justify-self: start;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+
+  .article__title {
+    font-size: var(--text-3xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tighter);
+  }
+
+  .article__desc {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  .article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .article__updated {
+    flex-basis: 100%;
+    color: var(--color-text-subtle);
+  }
+
+  .article__cover {
+    margin: 0 0 var(--space-10);
+  }
+
+  .article__cover img {
+    border-radius: var(--radius-lg);
+  }
+
+  .article__external {
+    margin-top: var(--space-8);
+  }
+
+  .article__footer {
+    display: grid;
+    gap: var(--space-10);
+    margin-top: var(--space-16);
+    padding-top: var(--space-10);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .distribution {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .distribution__title {
+    font-size: var(--text-lg);
+  }
+
+  .distribution__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+</style>

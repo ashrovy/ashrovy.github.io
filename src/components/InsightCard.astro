@@ -1,0 +1,124 @@
+---
+import type { Insight } from '@/lib/content';
+import { formatDateShort, placeholderFor, readingTime, urlFor } from '@/lib/content';
+import { INSIGHT_CATEGORIES, PLATFORMS } from '@/config/taxonomy';
+import Icon from './Icon.astro';
+
+interface Props {
+  insight: Insight;
+  headingLevel?: 'h2' | 'h3';
+}
+const { insight, headingLevel: H = 'h3' } = Astro.props;
+const d = insight.data;
+const href = urlFor('insights', insight.id);
+const thumb = d.thumbnail || placeholderFor('insights');
+const platforms = ['blog', ...new Set(d.distribution.map((p) => p.platform))];
+const minutes = readingTime(insight.body, d.readingTime);
+---
+
+<article class="insight-card" data-reveal data-category={d.category} data-platforms={platforms.join(' ')}>
+  <div class="insight-card__media">
+    <img src={thumb} alt="" width="1200" height="675" loading="lazy" decoding="async" />
+  </div>
+  <div class="insight-card__body">
+    <span class="insight-card__category">{INSIGHT_CATEGORIES[d.category]}</span>
+    <H class="insight-card__title"><a href={href}>{d.title}</a></H>
+    <p class="insight-card__desc">{d.description}</p>
+    <div class="insight-card__meta">
+      <time datetime={d.publishedAt.toISOString()}>{formatDateShort(d.publishedAt)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{minutes} menit baca</span>
+      <span class="insight-card__platforms" aria-label={`Tersedia di ${platforms.map((p) => PLATFORMS[p as keyof typeof PLATFORMS]).join(', ')}`}>
+        {platforms.map((p) => <Icon name={p} size={14} />)}
+      </span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .insight-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .insight-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .insight-card__media {
+    aspect-ratio: 16 / 9;
+    background: var(--color-surface-soft);
+  }
+
+  .insight-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .insight-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    flex: 1;
+  }
+
+  .insight-card__category {
+    color: var(--color-link);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.02em;
+  }
+
+  .insight-card__title {
+    font-size: var(--text-lg);
+  }
+
+  .insight-card__title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .insight-card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .insight-card__desc {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .insight-card__meta {
+    margin-top: auto;
+    padding-top: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-subtle);
+    font-size: var(--text-xs);
+  }
+
+  .insight-card__platforms {
+    display: inline-flex;
+    gap: var(--space-1);
+    margin-left: auto;
+    color: var(--color-text-muted);
+  }
+</style>

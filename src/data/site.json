@@ -1,0 +1,46 @@
+{
+  "$comment": "Website configuration. Edit values here, never inside components. Empty string = not available yet (the UI hides it or shows a clear placeholder). Validated by src/config/site.ts at build time.",
+  "name": "Ron Ashrovy",
+  "brand": "Ashrovy",
+  "url": "https://ashrovy.github.io",
+  "locale": "id-ID",
+  "lang": "id",
+  "tagline": "AI untuk Kerja Nyata.",
+  "description": "Eksperimen AI, apps, dan automation untuk bikin kerja harian lebih simpel. Yang berhasil dibagikan, yang gagal juga diceritakan.",
+  "roles": ["Founder & CEO", "AI Builder", "Automation Enthusiast"],
+  "photo": {
+    "src": "/images/ron-ashrovy-placeholder.svg",
+    "alt": "Foto Ron Ashrovy",
+    "isPlaceholder": true
+  },
+  "ogImage": "/og-default.png",
+  "community": {
+    "whatsappInvite": "",
+    "name": "AI untuk Kerja Nyata — WhatsApp Community"
+  },
+  "dialogika": {
+    "name": "Dialogika",
+    "url": "https://www.dialogika.co",
+    "description": "Perusahaan yang saya bangun untuk membantu orang mengembangkan kemampuan public speaking dan komunikasi."
+  },
+  "socials": {
+    "instagram": "",
+    "threads": "",
+    "tiktok": "",
+    "x": "",
+    "youtube": "",
+    "linkedin": "",
+    "github": "https://github.com/ashrovy"
+  },
+  "nav": [
+    { "label": "Home", "href": "/" },
+    { "label": "AI Skills", "href": "/skills/" },
+    { "label": "Events", "href": "/events/" },
+    { "label": "Insights", "href": "/insights/" },
+    { "label": "About", "href": "/about/" }
+  ],
+  "footerLinks": [
+    { "label": "Tutorials", "href": "/tutorials/" },
+    { "label": "RSS", "href": "/rss.xml" }
+  ]
+}

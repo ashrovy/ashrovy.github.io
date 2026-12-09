@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TutorialCard from '@/components/TutorialCard.astro';
+import EmptyState from '@/components/EmptyState.astro';
+import { getTutorials } from '@/lib/content';
+
+const tutorials = await getTutorials();
+---
+
+<BaseLayout title="Tutorials" description="Tutorial instalasi dan penggunaan AI Skills, workflow, dan tools dari Ron Ashrovy.">
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        as="h1"
+        eyebrow="Tutorials"
+        title="Tutorial"
+        intro="Panduan langkah demi langkah untuk memasang dan memakai AI Skills serta workflow yang saya bagikan."
+      />
+      {
+        tutorials.length ? (
+          <div class="grid grid--2">{tutorials.map((t) => <TutorialCard tutorial={t} />)}</div>
+        ) : (
+          <EmptyState icon="book" title="Tutorial sedang disiapkan" />
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

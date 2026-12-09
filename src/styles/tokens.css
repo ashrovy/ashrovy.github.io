@@ -1,0 +1,166 @@
+/* =========================================================================
+   ASHROVY DESIGN TOKENS
+   The single source of truth for color, type, spacing, radius, shadow and
+   motion. Components must use these variables — never hardcode hex values.
+   See CLAUDE.md → "Design system" before adding or changing a token.
+   ========================================================================= */
+
+:root {
+  /* ---- Brand palette (raw values, do not use directly in components) ---- */
+  --blue-50: #eff6ff;   /* Light Blue */
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;  /* Primary Blue */
+  --blue-700: #1d4ed8;
+  --blue-900: #1e3a8a;  /* Deep Blue */
+  --sky-400: #38bdf8;   /* Accent Blue */
+  --navy-950: #0f172a;  /* Dark Navy */
+  --slate-50: #f8fafc;  /* Background */
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b; /* Secondary Text */
+  --slate-700: #334155;
+  --white: #ffffff;
+  /* Dialogika reference (used only on the Dialogika card / link) */
+  --dialogika-navy: #0b2b6a;
+  --dialogika-yellow: #f9c72e;
+
+  /* ---- Semantic colors (light mode = default) ---- */
+  --color-bg: var(--slate-50);
+  --color-surface: var(--white);
+  --color-surface-soft: var(--blue-50);
+  --color-surface-muted: var(--slate-100);
+  --color-text: var(--navy-950);
+  --color-text-muted: var(--slate-500);
+  --color-text-subtle: var(--slate-400);
+  --color-border: var(--slate-200);
+  --color-border-strong: var(--slate-300);
+  --color-primary: var(--blue-600);        /* fills: buttons, active chips */
+  --color-primary-hover: var(--blue-700);
+  --color-on-primary: var(--white);
+  --color-link: var(--blue-600);           /* text links / accents on surface */
+  --color-heading-accent: var(--blue-900);
+  --color-accent: var(--sky-400);          /* decorative only, never body text */
+  --color-focus: var(--blue-500);
+  --color-inverse-bg: var(--navy-950);
+  --color-inverse-text: var(--slate-50);
+
+  /* Status colors (product / event badges) */
+  --status-available-bg: #dcfce7;
+  --status-available-fg: #166534;
+  --status-free-bg: #e0f2fe;
+  --status-free-fg: #075985;
+  --status-beta-bg: #fef3c7;
+  --status-beta-fg: #92400e;
+  --status-soon-bg: var(--slate-100);
+  --status-soon-fg: var(--slate-700);
+
+  /* ---- Typography ---- */
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Fluid type scale (mobile → desktop) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.3rem);
+  --text-xl: clamp(1.3rem, 1.15rem + 0.6vw, 1.6rem);
+  --text-2xl: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+  --text-3xl: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  --text-display: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  --tracking-tight: -0.025em;
+  --tracking-tighter: -0.04em;
+  --tracking-wide: 0.08em;
+
+  /* ---- Spacing (4px base) ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --section-gap: clamp(4rem, 3rem + 5vw, 7.5rem);
+
+  /* ---- Layout ---- */
+  --container-max: 1180px;
+  --container-narrow: 760px;
+  --container-pad: clamp(1.25rem, 0.8rem + 2vw, 2rem);
+  --header-height: 4.25rem;
+
+  /* ---- Radius ---- */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-full: 999px;
+
+  /* ---- Shadow ---- */
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-md: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+  --shadow-lg: 0 2px 4px rgb(15 23 42 / 0.04), 0 24px 48px -20px rgb(30 58 138 / 0.22);
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 600ms;
+
+  color-scheme: light;
+}
+
+/* ---- Dark mode: only semantic tokens change ---- */
+:root[data-theme='dark'] {
+  --color-bg: #0b1120;
+  --color-surface: #111a2e;
+  --color-surface-soft: #13213d;
+  --color-surface-muted: #16213a;
+  --color-text: #e2e8f0;
+  --color-text-muted: var(--slate-400);
+  --color-text-subtle: #7183a0;
+  --color-border: #1f2c46;
+  --color-border-strong: #2b3b5c;
+  --color-primary: var(--blue-600);
+  --color-primary-hover: var(--blue-500);
+  --color-link: var(--blue-400);
+  --color-heading-accent: var(--blue-200);
+  --color-inverse-bg: #0f1c3a;
+  --color-inverse-text: var(--slate-50);
+
+  --status-available-bg: rgb(34 197 94 / 0.15);
+  --status-available-fg: #86efac;
+  --status-free-bg: rgb(56 189 248 / 0.15);
+  --status-free-fg: #7dd3fc;
+  --status-beta-bg: rgb(245 158 11 / 0.15);
+  --status-beta-fg: #fcd34d;
+  --status-soon-bg: rgb(148 163 184 / 0.15);
+  --status-soon-fg: #cbd5e1;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.6);
+
+  color-scheme: dark;
+}

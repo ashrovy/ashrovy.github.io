@@ -1,0 +1,26 @@
+{
+  "$comment": "The three learning tracks shown on the homepage and /events/. The `id` must match LEARNING_TRACKS in src/config/taxonomy.ts so events can be linked to a track.",
+  "paths": [
+    {
+      "id": "ai-discovery",
+      "number": "01",
+      "title": "AI Discovery",
+      "description": "Mengenal potensi AI, menemukan peluang implementasi, dan memahami cara AI membantu pekerjaan.",
+      "for": "Untuk yang baru mulai dan ingin tahu AI bisa membantu di bagian mana."
+    },
+    {
+      "id": "ai-practical-workshop",
+      "number": "02",
+      "title": "AI Practical Workshop",
+      "description": "Praktik langsung menggunakan AI untuk menyelesaikan pekerjaan dan membangun workflow.",
+      "for": "Untuk yang sudah mencoba AI dan ingin hasil kerja yang konsisten."
+    },
+    {
+      "id": "ai-system-builder",
+      "number": "03",
+      "title": "AI System Builder",
+      "description": "Membangun sistem automation, AI agent, dan agentic workflow yang lebih kompleks.",
+      "for": "Untuk yang ingin AI bekerja sebagai sistem, bukan sekadar chat."
+    }
+  ]
+}

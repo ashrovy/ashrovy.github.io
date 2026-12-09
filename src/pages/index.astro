@@ -1,0 +1,177 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/Hero.astro';
+import EcosystemBento from '@/components/EcosystemBento.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import SkillCard from '@/components/SkillCard.astro';
+import InsightCard from '@/components/InsightCard.astro';
+import EventCard from '@/components/EventCard.astro';
+import LearningPaths from '@/components/LearningPaths.astro';
+import CommunityCTA from '@/components/CommunityCTA.astro';
+import EmptyState from '@/components/EmptyState.astro';
+import Button from '@/components/Button.astro';
+import { home, site } from '@/config/site';
+import { getEvents, getInsights, getSkills } from '@/lib/content';
+
+// Homepage stays short: only a few items per section, the rest lives on index pages.
+const skills = (await getSkills()).sort((a, b) => Number(b.data.featured) - Number(a.data.featured)).slice(0, 3);
+const insights = (await getInsights()).slice(0, 3);
+const { upcoming } = await getEvents();
+const nextEvents = upcoming.slice(0, 2);
+---
+
+<BaseLayout>
+  <Hero />
+
+  <EcosystemBento />
+
+  <!-- Featured AI Skills -->
+  <section class="section section--soft" aria-labelledby="skills-title">
+    <div class="container">
+      <SectionHeader
+        id="skills-title"
+        eyebrow="AI Skill Store"
+        title="Featured AI Skills"
+        intro="Claude Skills dan AI workflow yang saya pakai sendiri, dirapikan supaya kamu bisa langsung memakainya."
+        link={{ label: 'Semua skills', href: '/skills/' }}
+      />
+      <div class="grid grid--3">
+        {skills.map((s) => <SkillCard skill={s} />)}
+        {
+          skills.length < 3 && (
+            <EmptyState
+              icon="sparkles"
+              class={skills.length % 3 === 1 ? 'span-2' : undefined}
+              title="Skill berikutnya sedang disiapkan"
+              description="Skill baru diumumkan lebih dulu di komunitas."
+            />
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Workshop & Events -->
+  <section class="section" aria-labelledby="events-title">
+    <div class="container">
+      <SectionHeader
+        id="events-title"
+        eyebrow="Workshop & Kopdar"
+        title="Tiga jalur belajar AI"
+        intro="Mulai dari mengenal potensi AI sampai membangun sistem agent sendiri. Pilih sesuai titik awalmu."
+        link={{ label: 'Lihat semua event', href: '/events/' }}
+      />
+      <LearningPaths />
+
+      <div class="home-events">
+        <h3 class="home-events__title">Upcoming Events</h3>
+        {
+          nextEvents.length ? (
+            <div class="home-events__list">
+              {nextEvents.map((e) => <EventCard event={e} />)}
+            </div>
+          ) : (
+            <EmptyState
+              icon="calendar"
+              title="Belum ada jadwal yang diumumkan"
+              description="Jadwal workshop dan kopdar berikutnya dibagikan lebih dulu di komunitas WhatsApp."
+            >
+              <Button href="#community" variant="secondary" size="sm">Dapatkan info lebih dulu</Button>
+            </EmptyState>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Insights -->
+  <section class="section section--soft" aria-labelledby="insights-title">
+    <div class="container">
+      <SectionHeader
+        id="insights-title"
+        eyebrow="Experiments & Insights"
+        title="Latest Insights & Experiments"
+        intro="Dokumentasi lengkap dari eksperimen yang saya bagikan di media sosial — yang berhasil, dan yang gagal."
+        link={{ label: 'Semua insights', href: '/insights/' }}
+      />
+      <div class="grid grid--3">
+        {insights.map((i) => <InsightCard insight={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <CommunityCTA />
+
+  <!-- About teaser -->
+  <section class="section about-teaser" aria-labelledby="about-title">
+    <div class="container about-teaser__grid">
+      <div data-reveal>
+        <span class="eyebrow">{home.about.eyebrow}</span>
+        <h2 id="about-title" class="about-teaser__title">{home.about.title}</h2>
+      </div>
+      <div class="about-teaser__body" data-reveal style="--reveal-delay:100ms">
+        {home.about.body.map((p) => <p>{p}</p>)}
+        <div class="about-teaser__ctas">
+          <Button href="/about/" variant="secondary" icon="arrow-right">Kenali saya</Button>
+          <Button href={site.dialogika.url} variant="ghost" icon="arrow-up-right">dialogika.co</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .home-events {
+    margin-top: var(--space-12);
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .home-events__title {
+    font-size: var(--text-xl);
+  }
+
+  .home-events__list {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .about-teaser {
+    padding-top: 0;
+  }
+
+  .about-teaser__grid {
+    display: grid;
+    gap: var(--space-8);
+    padding-top: var(--section-gap);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about-teaser__title {
+    margin-top: var(--space-3);
+    font-size: var(--text-3xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tighter);
+  }
+
+  .about-teaser__body {
+    display: grid;
+    gap: var(--space-4);
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  .about-teaser__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 900px) {
+    .about-teaser__grid {
+      grid-template-columns: 1fr 1.2fr;
+      gap: var(--space-16);
+    }
+  }
+</style>

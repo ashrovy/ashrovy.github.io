@@ -1,0 +1,234 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import CommunityCTA from '@/components/CommunityCTA.astro';
+import { activeSocials, site } from '@/config/site';
+
+const focus = [
+  {
+    icon: 'mic',
+    title: 'Founder & CEO Dialogika',
+    body: 'Membangun Dialogika untuk membantu orang mengembangkan kemampuan public speaking dan komunikasi.',
+  },
+  {
+    icon: 'layers',
+    title: 'Entrepreneur',
+    body: 'Menjalankan bisnis sehari-hari — dan dari situ datang kebutuhan untuk bekerja lebih efisien.',
+  },
+  {
+    icon: 'cpu',
+    title: 'Independent AI Builder',
+    body: 'Membangun Claude Skills, agent, dan automation yang saya pakai sendiri, lalu membagikannya.',
+  },
+  {
+    icon: 'flask',
+    title: 'Implementasi, bukan hype',
+    body: 'Tertarik pada bagaimana teknologi benar-benar dipakai untuk pekerjaan dan bisnis, bukan sekadar demo.',
+  },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="Ron Ashrovy — Founder & CEO Dialogika, entrepreneur, dan independent AI builder yang bereksperimen dengan AI untuk kerja nyata."
+>
+  <section class="section about">
+    <div class="container about__grid">
+      <div class="about__text">
+        <span class="eyebrow" data-reveal>About</span>
+        <h1 class="about__title" data-reveal>Halo, saya {site.name}.</h1>
+        <div class="about__body" data-reveal>
+          <p class="about__lead">
+            Founder & CEO Dialogika, entrepreneur, dan independent AI builder.
+          </p>
+          <p>
+            Sehari-hari saya menjalankan Dialogika — perusahaan yang membantu orang berani dan terampil berkomunikasi.
+            Menjalankan bisnis membuat saya terus mencari cara bekerja yang lebih simpel, dan di situlah AI masuk.
+          </p>
+          <p>
+            Saat ini saya sedang membangun dan menguji Claude Skills, AI agent, dan agentic workflow untuk pekerjaan
+            nyata: riset, produksi konten, dan operasional bisnis. Yang berhasil saya rapikan dan bagikan. Yang gagal
+            juga saya ceritakan, karena di situ biasanya pelajarannya.
+          </p>
+          <p>
+            Website ini adalah catatan terbuka dari proses itu: apa yang sedang saya bangun, pelajari, dan
+            eksperimenkan.
+          </p>
+        </div>
+        <div class="about__ctas" data-reveal>
+          <Button href={site.dialogika.url} icon="arrow-up-right">Kunjungi Dialogika</Button>
+          <Button href="/insights/" variant="secondary" icon="arrow-right">Baca eksperimen</Button>
+        </div>
+      </div>
+
+      <figure class="about__photo" data-reveal>
+        <img src={site.photo.src} alt={site.photo.alt} width="800" height="1000" loading="lazy" decoding="async" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="focus-title">
+    <div class="container">
+      <h2 id="focus-title" class="focus__heading" data-reveal>Apa yang sedang saya kerjakan</h2>
+      <ul role="list" class="focus">
+        {
+          focus.map((f, i) => (
+            <li class="focus__item" data-reveal style={`--reveal-delay:${i * 70}ms`}>
+              <span class="focus__icon"><Icon name={f.icon} size={20} /></span>
+              <h3>{f.title}</h3>
+              <p>{f.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="connect" data-reveal>
+        <h2 class="connect__title">Terhubung</h2>
+        <ul role="list" class="connect__list">
+          <li>
+            <a href={site.dialogika.url} target="_blank" rel="noopener noreferrer" class="chip">
+              <Icon name="mic" size={15} /> Dialogika
+            </a>
+          </li>
+          {
+            activeSocials.map((s) => (
+              <li>
+                <a href={s.url} target="_blank" rel="noopener noreferrer me" class="chip">
+                  <Icon name={s.key} size={15} /> {s.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CommunityCTA />
+</BaseLayout>
+
+<style>
+  .about__grid {
+    display: grid;
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .about__text {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .about__title {
+    font-size: var(--text-display);
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+  }
+
+  .about__lead {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+
+  .about__body {
+    display: grid;
+    gap: var(--space-4);
+    font-size: var(--text-md);
+    color: var(--color-text-muted);
+    line-height: var(--leading-relaxed);
+    max-width: 40rem;
+  }
+
+  .about__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .about__photo {
+    margin: 0;
+    max-width: 400px;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .about__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .focus__heading {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-8);
+  }
+
+  .focus {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+
+  .focus__item {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    padding: var(--space-6);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .focus__item h3 {
+    font-size: var(--text-md);
+  }
+
+  .focus__item p {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .focus__icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
+    color: var(--color-link);
+  }
+
+  .connect {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-16);
+  }
+
+  .connect__title {
+    font-size: var(--text-xl);
+  }
+
+  .connect__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 900px) {
+    .about__grid {
+      grid-template-columns: 1.4fr 1fr;
+      gap: var(--space-16);
+    }
+
+    .about__photo {
+      justify-self: end;
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-8));
+    }
+  }
+</style>

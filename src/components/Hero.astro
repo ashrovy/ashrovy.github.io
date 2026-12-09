@@ -1,0 +1,201 @@
+---
+import { home, site } from '@/config/site';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+const h = home.hero;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__grid">
+    <div class="hero__text">
+      <span class="eyebrow hero__eyebrow" data-reveal><span class="hero__dot" aria-hidden="true"></span>{h.eyebrow}</span>
+      <h1 id="hero-title" class="hero__title" data-reveal style="--reveal-delay:60ms">{h.headline}</h1>
+      <p class="hero__sub" data-reveal style="--reveal-delay:120ms">{h.subheadline}</p>
+      <p class="hero__support" data-reveal style="--reveal-delay:160ms">{h.supporting}</p>
+      <div class="hero__ctas" data-reveal style="--reveal-delay:220ms">
+        <Button href={h.primaryCta.href} size="lg" icon="arrow-right">{h.primaryCta.label}</Button>
+        <Button href={h.secondaryCta.href} size="lg" variant="secondary" iconLeft="whatsapp">{h.secondaryCta.label}</Button>
+      </div>
+    </div>
+
+    <div class="hero__visual" data-reveal style="--reveal-delay:150ms">
+      <figure class="hero__photo">
+        <img
+          src={site.photo.src}
+          alt={site.photo.alt}
+          width="800"
+          height="1000"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </figure>
+      <ul role="list" class="hero__roles" aria-label="Peran">
+        {
+          site.roles.map((r, i) => (
+            <li class="hero__role" style={`--i:${i}`}>
+              <Icon name={['mic', 'cpu', 'layers'][i] ?? 'sparkles'} size={16} />
+              {r}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(2.5rem, 1.5rem + 5vw, 6rem) var(--section-gap);
+    overflow: hidden;
+  }
+
+  /* Quiet dot grid backdrop */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 70% 60% at 70% 30%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 30%, #000 30%, transparent 75%);
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: var(--space-12);
+    align-items: center;
+  }
+
+  .hero__text {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+
+  .hero__eyebrow {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    letter-spacing: 0.04em;
+    text-transform: none;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .hero__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 4px var(--color-surface-soft);
+  }
+
+  .hero__title {
+    font-size: var(--text-display);
+    font-weight: var(--weight-extrabold);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    color: var(--color-text);
+  }
+
+  .hero__sub {
+    max-width: 36rem;
+    font-size: var(--text-lg);
+    color: var(--color-text);
+    line-height: var(--leading-normal);
+  }
+
+  .hero__support {
+    max-width: 34rem;
+    color: var(--color-text-muted);
+  }
+
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+
+  .hero__visual {
+    position: relative;
+    max-width: 300px;
+    width: 100%;
+    justify-self: center;
+  }
+
+  .hero__photo {
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--color-surface-soft);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .hero__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    justify-content: center;
+  }
+
+  .hero__role {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.5rem 0.85rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-md);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+
+  .hero__role :global(.icon) {
+    color: var(--color-link);
+  }
+
+  @media (min-width: 900px) {
+    .hero__grid {
+      grid-template-columns: 1.25fr 1fr;
+      gap: var(--space-16);
+    }
+
+    .hero__visual {
+      justify-self: end;
+      max-width: 420px;
+    }
+
+    /* Role chips float over the photo edge on desktop */
+    .hero__roles {
+      position: absolute;
+      left: -2.5rem;
+      bottom: 2rem;
+      flex-direction: column;
+      align-items: flex-start;
+      margin: 0;
+    }
+
+    .hero__role:nth-child(2) {
+      margin-left: 1.5rem;
+    }
+
+    .hero__role:nth-child(3) {
+      margin-left: 0.5rem;
+    }
+  }
+</style>

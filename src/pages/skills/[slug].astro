@@ -1,0 +1,271 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import StatusBadge from '@/components/StatusBadge.astro';
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import RelatedContent from '@/components/RelatedContent.astro';
+import { formatDate, formatPrice, getSkills, placeholderFor, type Skill } from '@/lib/content';
+import { SKILL_CATEGORIES } from '@/config/taxonomy';
+
+export const getStaticPaths = (async () => {
+  const skills = await getSkills();
+  return skills.map((skill) => ({ params: { slug: skill.id }, props: { skill } }));
+}) satisfies GetStaticPaths;
+
+const { skill } = Astro.props as { skill: Skill };
+const d = skill.data;
+const { Content } = await render(skill);
+const thumb = d.thumbnail || placeholderFor('skills');
+const price = formatPrice(d.price, d.status);
+const canBuy = d.links.purchase !== '' && (d.status === 'available' || d.status === 'beta' || d.status === 'free');
+---
+
+<BaseLayout title={d.title} description={d.description} image={thumb} publishedAt={d.publishedAt} updatedAt={d.updatedAt}>
+  <article class="section skill">
+    <div class="container">
+      <Breadcrumb items={[{ label: 'AI Skills', href: '/skills/' }, { label: d.title }]} />
+
+      <div class="skill__head">
+        <div class="skill__intro" data-reveal>
+          <div class="skill__badges">
+            <StatusBadge status={d.status} />
+            <span class="muted">{SKILL_CATEGORIES[d.category]}</span>
+          </div>
+          <h1 class="skill__title">{d.title}</h1>
+          <p class="skill__desc">{d.description}</p>
+        </div>
+        <figure class="skill__media" data-reveal style="--reveal-delay:80ms">
+          <img src={thumb} alt={d.thumbnailAlt || d.title} width="1200" height="675" fetchpriority="high" />
+        </figure>
+      </div>
+
+      <div class="skill__layout">
+        <div class="prose skill__content" data-reveal>
+          <Content />
+
+          <section class="changelog" aria-labelledby="changelog-title">
+            <h2 id="changelog-title">Changelog</h2>
+            {
+              d.changelog.length ? (
+                <ol role="list" class="changelog__list">
+                  {d.changelog.map((c) => (
+                    <li>
+                      <p class="changelog__meta">
+                        <strong>v{c.version}</strong> · <time datetime={c.date.toISOString()}>{formatDate(c.date)}</time>
+                      </p>
+                      <ul>
+                        {c.notes.map((n) => (
+                          <li>{n}</li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p class="muted">Belum ada rilis publik. Catatan perubahan akan muncul di sini setelah versi pertama dirilis.</p>
+              )
+            }
+          </section>
+        </div>
+
+        <aside class="skill__aside">
+          <div class="buy-box" data-reveal>
+            <p class="buy-box__price">{price}</p>
+            <dl class="buy-box__facts">
+              <div><dt>Status</dt><dd><StatusBadge status={d.status} /></dd></div>
+              <div><dt>Versi</dt><dd>{d.version || 'Belum rilis'}</dd></div>
+              <div><dt>Kategori</dt><dd>{SKILL_CATEGORIES[d.category]}</dd></div>
+              <div><dt>Compatibility</dt><dd>{d.compatibility.join(', ') || '—'}</dd></div>
+              {d.updatedAt && <div><dt>Diperbarui</dt><dd>{formatDate(d.updatedAt)}</dd></div>}
+            </dl>
+
+            <div class="buy-box__actions">
+              {
+                canBuy ? (
+                  <Button href={d.links.purchase} size="lg" icon="arrow-up-right">
+                    {d.status === 'free' ? 'Dapatkan gratis' : 'Beli skill ini'}
+                  </Button>
+                ) : (
+                  <Button size="lg" disabled>
+                    {d.status === 'coming-soon' ? 'Segera tersedia' : 'Link pembelian belum tersedia'}
+                  </Button>
+                )
+              }
+              {
+                d.links.tutorial ? (
+                  <Button href={d.links.tutorial} variant="secondary" iconLeft="book">Tutorial instalasi</Button>
+                ) : (
+                  <Button variant="secondary" iconLeft="book" disabled>Tutorial segera hadir</Button>
+                )
+              }
+              {
+                d.links.docs ? (
+                  <Button href={d.links.docs} variant="secondary" iconLeft="file">Dokumentasi</Button>
+                ) : (
+                  <Button variant="secondary" iconLeft="file" disabled>Dokumentasi segera hadir</Button>
+                )
+              }
+            </div>
+            {
+              !canBuy && (
+                <p class="buy-box__note">
+                  <Icon name="whatsapp" size={16} /> Info rilis dibagikan lebih dulu di <a href="/#community">komunitas</a>.
+                </p>
+              )
+            }
+          </div>
+
+          <RelatedContent related={d.relatedContent} />
+        </aside>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .skill {
+    padding-top: var(--space-8);
+  }
+
+  .skill__head {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+    margin-block: var(--space-8) var(--space-12);
+  }
+
+  .skill__intro {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .skill__badges {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .skill__title {
+    font-size: var(--text-3xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tighter);
+  }
+
+  .skill__desc {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  .skill__media {
+    margin: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-soft);
+  }
+
+  .skill__layout {
+    display: grid;
+    gap: var(--space-12);
+  }
+
+  .skill__aside {
+    display: grid;
+    gap: var(--space-8);
+    align-content: start;
+  }
+
+  .buy-box {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .buy-box__price {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .buy-box__facts {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .buy-box__facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .buy-box__facts dt {
+    color: var(--color-text-muted);
+  }
+
+  .buy-box__facts dd {
+    margin: 0;
+    font-weight: var(--weight-semibold);
+    text-align: right;
+  }
+
+  .buy-box__actions {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .buy-box__note {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .changelog {
+    margin-top: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .changelog h2 {
+    margin-top: 0;
+    font-size: var(--text-xl);
+  }
+
+  .changelog__list > li + li {
+    margin-top: var(--space-6);
+  }
+
+  .changelog__meta {
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 960px) {
+    .skill__head {
+      grid-template-columns: 1fr 1.1fr;
+      gap: var(--space-12);
+    }
+
+    .skill__layout {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: var(--space-16);
+    }
+
+    .skill__aside {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-6));
+    }
+  }
+</style>

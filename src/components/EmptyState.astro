@@ -1,0 +1,72 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  icon?: string;
+  title: string;
+  description?: string;
+  class?: string;
+}
+const { icon = 'sparkles', title, description, class: className } = Astro.props;
+---
+
+<div class:list={['empty', className]} data-reveal>
+  <span class="empty__icon"><Icon name={icon} size={22} /></span>
+  <div class="empty__text">
+    <p class="empty__title">{title}</p>
+    {description && <p class="empty__desc">{description}</p>}
+  </div>
+  <div class="empty__actions"><slot /></div>
+</div>
+
+<style>
+  .empty {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--space-4) var(--space-5);
+    padding: var(--space-6);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  }
+
+  .empty__icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-soft);
+    color: var(--color-link);
+  }
+
+  .empty__title {
+    font-weight: var(--weight-semibold);
+  }
+
+  .empty__desc {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .empty__actions:empty {
+    display: none;
+  }
+
+  .empty__actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 720px) {
+    .empty {
+      grid-template-columns: auto 1fr auto;
+    }
+
+    .empty__actions {
+      grid-column: auto;
+    }
+  }
+</style>
