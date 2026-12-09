@@ -2,7 +2,7 @@
   "$comment": "Website configuration. Edit values here, never inside components. Empty string = not available yet (the UI hides it or shows a clear placeholder). Validated by src/config/site.ts at build time.",
   "name": "Ron Ashrovy",
   "brand": "Ashrovy",
-  "url": "https://ashrovy.github.io",
+  "url": "https://www.ashrovy.com",
   "locale": "id-ID",
   "lang": "id",
   "tagline": "AI untuk Kerja Nyata.",

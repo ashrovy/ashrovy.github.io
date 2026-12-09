@@ -1,7 +1,7 @@
 # Ashrovy — AI untuk Kerja Nyata
 
 Personal website & AI ecosystem of **Ron Ashrovy** (Founder & CEO Dialogika, AI builder).
-Live at **https://ashrovy.github.io** · built with [Astro](https://astro.build) · hosted on GitHub Pages.
+Live at **https://www.ashrovy.com** (custom domain on GitHub Pages, `public/CNAME`) · built with [Astro](https://astro.build) · hosted on GitHub Pages.
 
 > Working with an AI agent (Claude Code etc.)? Read [`CLAUDE.md`](./CLAUDE.md) first — it has the rules that keep the design and content consistent.
 

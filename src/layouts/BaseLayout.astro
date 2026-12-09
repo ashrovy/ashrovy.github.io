@@ -38,7 +38,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 const ogImage = new URL(image.endsWith('.svg') ? site.ogImage : image, Astro.site ?? site.url).href;
 
 // Person + the business he founded, linked both ways so search engines can
-// connect ashrovy.github.io and dialogika.co to the same owner.
+// connect ashrovy.com and dialogika.co to the same owner.
 const personId = new URL("/#person", site.url).href;
 const orgId = `${site.dialogika.url}/#organization`;
 const personLd = {

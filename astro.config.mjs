@@ -2,10 +2,10 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// ashrovy.github.io is a GitHub *user* site, so it is served from the domain root.
-// If you ever move to a custom domain, change `site` here and in src/data/site.json.
+// Served from the domain root: custom domain www.ashrovy.com (public/CNAME) on the ashrovy.github.io user site.
+// If the domain changes, update `site` here, src/data/site.json, public/CNAME and public/robots.txt.
 export default defineConfig({
-  site: 'https://ashrovy.github.io',
+  site: 'https://www.ashrovy.com',
   base: '/',
   trailingSlash: 'always',
   integrations: [sitemap()],

@@ -1,7 +1,7 @@
 # Ashrovy Brand Guidelines v1.1
 
 > Last updated: 2026-12-09
-> Status: Active, matching the live site at https://ashrovy.github.io
+> Status: Active, matching the live site at https://www.ashrovy.com
 > Owner: Ron Ashrovy
 > Source of truth for code: `src/styles/tokens.css`. This document describes the brand; the tokens implement it. If the two disagree, update both in the same change.
 

@@ -1,6 +1,6 @@
 # CLAUDE.md — Instructions for AI agents working on this site
 
-This is **Ashrovy** (https://ashrovy.github.io), the personal website & AI ecosystem of Ron Ashrovy.
+This is **Ashrovy** (https://www.ashrovy.com, custom domain via `public/CNAME`; repo ashrovy/ashrovy.github.io), the personal website & AI ecosystem of Ron Ashrovy.
 Positioning: **"AI untuk Kerja Nyata."** Site language: **Bahasa Indonesia** (casual-professional, "saya"/"kamu").
 Stack: Astro 7 static site · content collections · plain CSS with design tokens · GitHub Pages via Actions.
 
