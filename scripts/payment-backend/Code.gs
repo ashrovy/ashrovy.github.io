@@ -22,7 +22,12 @@ const SKILLS = {
 
 const LINK_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
-const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+const GEMINI_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-4-hydrogen',
+];
 
 const REQUIRED_HEADERS = [
   'Timestamp',
@@ -287,7 +292,10 @@ function verifyReceiptWithGemini(base64Data, mimeType, skill) {
           msg = (errJson && errJson.error && errJson.error.message) || '';
         } catch (_) {}
         lastError = `Gemini ${model} HTTP ${code}${msg ? ': ' + msg.slice(0, 120) : ''}`;
-        if (code === 404 && i < models.length - 1) continue;
+        if ((code === 404 || code === 429 || code >= 500) && i < models.length - 1) {
+          if (code === 429 || code >= 500) Utilities.sleep(800);
+          continue;
+        }
         return { _error: lastError };
       }
       const parsed = JSON.parse(res.getContentText());
