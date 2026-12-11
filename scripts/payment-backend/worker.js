@@ -120,12 +120,13 @@ export default {
 };
 
 async function verifyHmacSha256(payloadB64, sigB64, secret) {
-  if (!secret) return false;
+  const cleanSecret = typeof secret === 'string' ? secret.trim() : '';
+  if (!cleanSecret) return false;
   try {
     const enc = new TextEncoder();
     const key = await crypto.subtle.importKey(
       'raw',
-      enc.encode(secret),
+      enc.encode(cleanSecret),
       { name: 'HMAC', hash: 'SHA-256' },
       false,
       ['verify'],
