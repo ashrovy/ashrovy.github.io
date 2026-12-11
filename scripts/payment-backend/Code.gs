@@ -22,7 +22,7 @@ const SKILLS = {
 
 const LINK_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
 
 const REQUIRED_HEADERS = [
   'Timestamp',
@@ -212,7 +212,8 @@ function handleResend(body) {
 
 function verifyReceiptWithGemini(base64Data, mimeType, skill) {
   const apiKey = getProp('GEMINI_API_KEY');
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const overrideModel = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL');
+  const models = overrideModel ? [overrideModel.trim()] : GEMINI_MODELS;
 
   const prompt = [
     'Analisa gambar/dokumen bukti transfer bank Indonesia ini.',
@@ -267,28 +268,42 @@ function verifyReceiptWithGemini(base64Data, mimeType, skill) {
     },
   };
 
-  try {
-    const res = UrlFetchApp.fetch(url, {
-      method: 'post',
-      contentType: 'application/json',
-      payload: JSON.stringify(payload),
-      muteHttpExceptions: true,
-    });
-    if (res.getResponseCode() !== 200) {
-      return { _error: `Gemini HTTP ${res.getResponseCode()}` };
+  let lastError = 'unknown';
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    try {
+      const res = UrlFetchApp.fetch(url, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify(payload),
+        muteHttpExceptions: true,
+      });
+      const code = res.getResponseCode();
+      if (code !== 200) {
+        let msg = '';
+        try {
+          const errJson = JSON.parse(res.getContentText());
+          msg = (errJson && errJson.error && errJson.error.message) || '';
+        } catch (_) {}
+        lastError = `Gemini ${model} HTTP ${code}${msg ? ': ' + msg.slice(0, 120) : ''}`;
+        if (code === 404 && i < models.length - 1) continue;
+        return { _error: lastError };
+      }
+      const parsed = JSON.parse(res.getContentText());
+      const text =
+        parsed.candidates &&
+        parsed.candidates[0] &&
+        parsed.candidates[0].content &&
+        parsed.candidates[0].content.parts &&
+        parsed.candidates[0].content.parts[0] &&
+        parsed.candidates[0].content.parts[0].text;
+      return text ? JSON.parse(text) : { _error: `Empty Gemini response (${model})` };
+    } catch (err) {
+      lastError = String(err);
     }
-    const parsed = JSON.parse(res.getContentText());
-    const text =
-      parsed.candidates &&
-      parsed.candidates[0] &&
-      parsed.candidates[0].content &&
-      parsed.candidates[0].content.parts &&
-      parsed.candidates[0].content.parts[0] &&
-      parsed.candidates[0].content.parts[0].text;
-    return text ? JSON.parse(text) : { _error: 'Empty Gemini response' };
-  } catch (err) {
-    return { _error: String(err) };
   }
+  return { _error: lastError };
 }
 
 function evaluateVerification(ai, skill, sheet, colIndex) {
