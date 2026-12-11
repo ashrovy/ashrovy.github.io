@@ -7,6 +7,7 @@ import StatusBadge from '@/components/StatusBadge.astro';
 import Button from '@/components/Button.astro';
 import Icon from '@/components/Icon.astro';
 import LeadMagnetForm from '@/components/LeadMagnetForm.astro';
+import PaymentVerifyForm from '@/components/PaymentVerifyForm.astro';
 import RelatedContent from '@/components/RelatedContent.astro';
 import { site } from '@/config/site';
 import { formatDate, formatPrice, getSkills, placeholderFor, type Skill } from '@/lib/content';
@@ -46,6 +47,28 @@ const canBuy = d.links.purchase !== '' && (d.status === 'available' || d.status 
 
       <div class="skill__layout">
         <div class="skill__main">
+          {
+            d.paymentForm && (
+              <PaymentVerifyForm
+                id={d.paymentForm.id}
+                eyebrow={d.paymentForm.eyebrow}
+                title={d.paymentForm.title}
+                description={d.paymentForm.description}
+                bankName={d.paymentForm.bankName}
+                accountNumber={d.paymentForm.accountNumber}
+                accountHolder={d.paymentForm.accountHolder}
+                expectedAmount={d.paymentForm.expectedAmount}
+                ctaLabel={d.paymentForm.ctaLabel}
+                successTitle={d.paymentForm.successTitle}
+                successNote={d.paymentForm.successNote}
+                downloadLabel={d.paymentForm.downloadLabel}
+                manualReviewTitle={d.paymentForm.manualReviewTitle}
+                manualReviewNote={d.paymentForm.manualReviewNote}
+                endpoint={site.paymentVerification.endpoint}
+              />
+            )
+          }
+
           {
             d.leadMagnet && (
               <LeadMagnetForm
@@ -104,7 +127,11 @@ const canBuy = d.links.purchase !== '' && (d.status === 'available' || d.status 
 
             <div class="buy-box__actions">
               {
-                canBuy ? (
+                d.paymentForm ? (
+                  <Button href="#konfirmasi-pembayaran" size="lg" icon="shield">
+                    Beli & Konfirmasi Pembayaran
+                  </Button>
+                ) : canBuy ? (
                   <Button href={d.links.purchase} size="lg" icon="arrow-up-right">
                     {d.status === 'free' ? 'Dapatkan gratis' : 'Beli skill ini'}
                   </Button>
@@ -115,6 +142,13 @@ const canBuy = d.links.purchase !== '' && (d.status === 'available' || d.status 
                 ) : (
                   <Button size="lg" disabled>
                     {d.status === 'coming-soon' ? 'Segera tersedia' : 'Link pembelian belum tersedia'}
+                  </Button>
+                )
+              }
+              {
+                d.paymentForm && canBuy && (
+                  <Button href={d.links.purchase} variant="secondary" iconLeft="whatsapp">
+                    Join grup WhatsApp
                   </Button>
                 )
               }
@@ -134,7 +168,7 @@ const canBuy = d.links.purchase !== '' && (d.status === 'available' || d.status 
               }
             </div>
             {
-              !canBuy && (
+              !canBuy && !d.paymentForm && (
                 <p class="buy-box__note">
                   <Icon name="whatsapp" size={16} /> Info rilis dibagikan lebih dulu di <a href="/#community">komunitas</a>.
                 </p>

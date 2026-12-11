@@ -38,6 +38,11 @@ const siteSchema = z.object({
       endpoint: url,
     })
     .default({ endpoint: '' }),
+  paymentVerification: z
+    .object({
+      endpoint: url,
+    })
+    .default({ endpoint: '' }),
   dialogika: z.object({
     name: z.string(),
     url: z.url(),

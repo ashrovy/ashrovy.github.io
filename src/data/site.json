@@ -29,6 +29,9 @@
   "leadCapture": {
     "endpoint": "https://script.google.com/macros/s/AKfycby27iNOwQo_LceLpVJp6fjfrBs0P0j6TbQCJ74GiDEZC7p__lxhLMCa1EPhzAhSTEyO/exec"
   },
+  "paymentVerification": {
+    "endpoint": "https://script.google.com/macros/s/AKfycbzb2uDobFQV4eY1cyKt1QJWYCl1Ju_n7iw77dG2eYS0MHyzXHBj_MeSyzl8aReV7qS0/exec"
+  },
   "dialogika": {
     "name": "Dialogika",
     "url": "https://www.dialogika.co",

@@ -29,16 +29,31 @@ relatedContent:
   - tutorials/install-claude-skill
   - insights/kenapa-saya-membangun-ashrovy
 tags: [blog, seo, content, claude-skill]
+paymentForm:
+  id: ai-blog-automation
+  eyebrow: Konfirmasi Pembayaran Otomatis
+  title: Beli & Akses AI Blog Automation Skill
+  description: Transfer Rp35.000 ke rekening di bawah, lalu upload bukti transfernya. Setelah nominal dan rekening tujuan terverifikasi, tombol download langsung muncul dan salinannya dikirim ke email kamu.
+  bankName: Bank BRI
+  accountNumber: '0029 0122 79 11 569'
+  accountHolder: Muhammad Ghufran Asrofi
+  expectedAmount: 35000
+  ctaLabel: Kirim & Verifikasi Pembayaran
+  successTitle: Pembayaran terverifikasi — file skill siap diunduh
+  successNote: Terima kasih! Link download di bawah aktif selama 24 jam dan salinannya juga sudah dikirim ke email kamu. Kalau suatu saat perlu download ulang, cukup pakai tab "Sudah bayar? Kirim ulang link".
+  downloadLabel: Download Paket Skill (.zip)
+  manualReviewTitle: Bukti transfer diterima — sedang dicek manual
+  manualReviewNote: Sistem belum bisa membaca detail struk secara otomatis. Data kamu sudah masuk dan akan saya cek manual, lalu link download dikirim ke email kamu.
 ---
 
 ## Cara beli
 
 Harga **Rp35.000**, sudah termasuk paket Dasar dan paket Pro.
 
-1. **Join grup WhatsApp** lewat tombol "Beli skill ini".
-2. **Transfer Rp35.000** ke rekening BRI **0029 0122 79 11 569** a.n. **Muhammad Ghufran Asrofi**.
-3. **Upload bukti transfer** di [formulir konfirmasi pembayaran](https://forms.gle/kEuYiqe1gGwM6pkr8).
-4. **Terima file skill dan tutorialnya.** Setelah pembayaran dicek, file `.zip` kedua paket beserta panduan pemasangannya dikirimkan ke kamu.
+1. **Transfer Rp35.000** ke rekening BRI **0029 0122 79 11 569** a.n. **Muhammad Ghufran Asrofi**.
+2. **Isi form konfirmasi di atas** dan upload bukti transfer kamu.
+3. **Verifikasi otomatis & langsung download.** Sistem mengecek nominal dan rekening tujuan secara otomatis. Setelah cocok, tombol download file `.zip` langsung muncul dan link-nya dikirim ke email kamu.
+4. **Join grup WhatsApp** lewat tombol di sebelah kanan untuk diskusi dan info update.
 
 ## Apa yang dikerjakan skill ini
 

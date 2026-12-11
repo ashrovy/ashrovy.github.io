@@ -1,0 +1,966 @@
+---
+/**
+ * Payment confirmation & automated receipt verification form.
+ * Submits buyer details + transfer receipt (base64) to a Google Apps Script Web App
+ * which uploads to Google Drive, logs to Google Sheets, verifies amount & destination
+ * account via Gemini Vision, and returns a 24h signed download URL (Cloudflare Worker
+ * proxy to a private GitHub repository). Also includes a self-service link resend tab.
+ */
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  description: string;
+  bankName: string;
+  accountNumber: string;
+  accountHolder: string;
+  expectedAmount: number;
+  ctaLabel?: string;
+  successTitle?: string;
+  successNote?: string;
+  downloadLabel?: string;
+  manualReviewTitle?: string;
+  manualReviewNote?: string;
+  endpoint: string;
+}
+
+const {
+  id,
+  eyebrow = 'Konfirmasi Pembayaran',
+  title,
+  description,
+  bankName,
+  accountNumber,
+  accountHolder,
+  expectedAmount,
+  ctaLabel = 'Kirim & Verifikasi Pembayaran',
+  successTitle = 'Pembayaran terverifikasi — file siap diunduh',
+  successNote = 'Terima kasih! Link download aktif selama 24 jam dan salinannya juga sudah dikirim ke email kamu.',
+  downloadLabel = 'Download File Skill (.zip)',
+  manualReviewTitle = 'Bukti transfer diterima — sedang dicek manual',
+  manualReviewNote = 'Sistem belum bisa membaca detail struk secara otomatis. Data kamu sudah masuk dan akan saya cek manual, lalu link download dikirim ke email kamu.',
+  endpoint,
+} = Astro.props;
+
+const ready = endpoint !== '';
+const formattedAmount = `Rp${new Intl.NumberFormat('id-ID').format(expectedAmount)}`;
+const cleanAccountNumber = accountNumber.replace(/\s+/g, '');
+---
+
+<section id="konfirmasi-pembayaran" class="pay-box" aria-labelledby="pay-box-title" data-reveal>
+  <div class="pay-box__head">
+    <span class="pay-box__badge">
+      <Icon name="shield" size={16} />
+      {eyebrow}
+    </span>
+    <h2 id="pay-box-title" class="pay-box__title">{title}</h2>
+    <p class="pay-box__desc">{description}</p>
+  </div>
+
+  <div class="pay-bank" aria-label="Informasi rekening tujuan transfer">
+    <div class="pay-bank__row">
+      <div>
+        <p class="pay-bank__label">Rekening tujuan ({bankName})</p>
+        <p class="pay-bank__account">{accountNumber}</p>
+        <p class="pay-bank__holder">a.n. {accountHolder}</p>
+      </div>
+      <div class="pay-bank__right">
+        <p class="pay-bank__label">Nominal transfer</p>
+        <p class="pay-bank__amount">{formattedAmount}</p>
+        <button
+          type="button"
+          class="pay-copy-btn"
+          data-copy-account={cleanAccountNumber}
+          aria-label="Salin nomor rekening"
+        >
+          <Icon name="copy" size={14} />
+          <span data-copy-label>Salin rekening</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pay-tabs" role="tablist" aria-label="Mode formulir pembayaran">
+    <button
+      type="button"
+      role="tab"
+      class="pay-tab is-active"
+      aria-selected="true"
+      aria-controls={`pay-panel-submit-${id}`}
+      id={`pay-tab-submit-${id}`}
+      data-pay-tab="submit"
+    >
+      Konfirmasi Pembayaran
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="pay-tab"
+      aria-selected="false"
+      aria-controls={`pay-panel-resend-${id}`}
+      id={`pay-tab-resend-${id}`}
+      data-pay-tab="resend"
+    >
+      Sudah bayar? Kirim ulang link
+    </button>
+  </div>
+
+  <div
+    id={`pay-panel-submit-${id}`}
+    role="tabpanel"
+    aria-labelledby={`pay-tab-submit-${id}`}
+    data-pay-panel="submit"
+  >
+    <form
+      class="pay-form"
+      data-pay-form
+      data-endpoint={endpoint}
+      data-skill-id={id}
+      novalidate
+    >
+      <div class="pay-form__grid">
+        <div class="pay-field">
+          <label for={`pay-nama-${id}`}>Nama lengkap</label>
+          <input
+            id={`pay-nama-${id}`}
+            name="nama"
+            type="text"
+            autocomplete="name"
+            placeholder="Nama kamu"
+            required
+            disabled={!ready}
+          />
+        </div>
+
+        <div class="pay-field">
+          <label for={`pay-email-${id}`}>Email (untuk pengiriman link download)</label>
+          <input
+            id={`pay-email-${id}`}
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="nama@email.com"
+            required
+            disabled={!ready}
+          />
+        </div>
+
+        <div class="pay-field">
+          <label for={`pay-wa-${id}`}>Nomor WhatsApp</label>
+          <input
+            id={`pay-wa-${id}`}
+            name="whatsapp"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="0812xxxxxxxx"
+            required
+            disabled={!ready}
+          />
+        </div>
+
+        <div class="pay-field">
+          <label for={`pay-pekerjaan-${id}`}>Pekerjaan</label>
+          <input
+            id={`pay-pekerjaan-${id}`}
+            name="pekerjaan"
+            type="text"
+            autocomplete="organization-title"
+            placeholder="Contoh: Founder, Marketer, Freelancer"
+            required
+            disabled={!ready}
+          />
+        </div>
+
+        <div class="pay-field pay-field--full">
+          <label for={`pay-domisili-${id}`}>Domisili (Kota / Kabupaten)</label>
+          <input
+            id={`pay-domisili-${id}`}
+            name="domisili"
+            type="text"
+            autocomplete="address-level2"
+            placeholder="Contoh: Yogyakarta, Jakarta Selatan"
+            required
+            disabled={!ready}
+          />
+        </div>
+
+        <div class="pay-field pay-field--full">
+          <label for={`pay-bukti-${id}`}>Upload bukti transfer</label>
+          <label class="pay-upload" for={`pay-bukti-${id}`} data-pay-dropzone>
+            <input
+              id={`pay-bukti-${id}`}
+              name="bukti"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              required
+              disabled={!ready}
+              data-pay-file
+            />
+            <span class="pay-upload__icon" aria-hidden="true">
+              <Icon name="upload" size={20} />
+            </span>
+            <span class="pay-upload__text" data-pay-file-label>
+              Pilih file bukti transfer (JPG, PNG, WebP, atau PDF · maks 5 MB)
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <p class="pay-form__error" data-pay-error role="alert" hidden></p>
+
+      <div class="pay-form__footer">
+        {
+          ready ? (
+            <Button type="submit" size="lg" icon="shield" class="pay-form__submit" data-pay-submit>
+              <span data-pay-submit-label>{ctaLabel}</span>
+            </Button>
+          ) : (
+            <Button size="lg" disabled>Form verifikasi belum aktif</Button>
+          )
+        }
+        <p class="pay-form__note">
+          Bukti transfer dicek otomatis oleh sistem (nominal & rekening tujuan). Data kamu disimpan secara privat.
+        </p>
+      </div>
+    </form>
+
+    <div class="pay-result pay-result--success" data-pay-verified hidden>
+      <div class="pay-result__icon pay-result__icon--success" aria-hidden="true">
+        <Icon name="check" size={22} />
+      </div>
+      <h3 class="pay-result__title">{successTitle}</h3>
+      <p class="pay-result__note">{successNote}</p>
+      <div class="pay-result__actions">
+        <Button
+          href="#"
+          size="lg"
+          icon="download"
+          data-pay-download
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {downloadLabel}
+        </Button>
+      </div>
+    </div>
+
+    <div class="pay-result pay-result--pending" data-pay-manual hidden>
+      <div class="pay-result__icon pay-result__icon--pending" aria-hidden="true">
+        <Icon name="clock" size={22} />
+      </div>
+      <h3 class="pay-result__title">{manualReviewTitle}</h3>
+      <p class="pay-result__note" data-pay-manual-note>{manualReviewNote}</p>
+    </div>
+  </div>
+
+  <div
+    id={`pay-panel-resend-${id}`}
+    role="tabpanel"
+    aria-labelledby={`pay-tab-resend-${id}`}
+    data-pay-panel="resend"
+    hidden
+  >
+    <form
+      class="pay-form"
+      data-resend-form
+      data-endpoint={endpoint}
+      data-skill-id={id}
+      novalidate
+    >
+      <p class="pay-resend-intro">
+        Link download berlaku 24 jam. Kalau sudah kedaluwarsa atau kamu ingin mengunduh versi terbaru, masukkan email yang kamu gunakan saat pembelian.
+      </p>
+
+      <div class="pay-field">
+        <label for={`resend-email-${id}`}>Email terdaftar</label>
+        <input
+          id={`resend-email-${id}`}
+          name="email"
+          type="email"
+          autocomplete="email"
+          placeholder="nama@email.com"
+          required
+          disabled={!ready}
+        />
+      </div>
+
+      <p class="pay-form__error" data-resend-error role="alert" hidden></p>
+      <p class="pay-form__ok" data-resend-ok role="status" hidden></p>
+
+      <div class="pay-form__footer">
+        {
+          ready ? (
+            <Button type="submit" size="lg" icon="mail" class="pay-form__submit" data-resend-submit>
+              <span data-resend-submit-label>Kirim Ulang Link Download</span>
+            </Button>
+          ) : (
+            <Button size="lg" disabled>Form belum aktif</Button>
+          )
+        }
+        <p class="pay-form__note">
+          Jika email kamu terdaftar sebagai pembeli terverifikasi, link download baru (berlaku 24 jam) akan langsung dikirim ke inbox kamu.
+        </p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  const MAX_FILE_BYTES = 5 * 1024 * 1024;
+  const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
+
+  function fileToBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = typeof reader.result === 'string' ? reader.result : '';
+        const comma = result.indexOf(',');
+        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      };
+      reader.onerror = () => reject(new Error('Gagal membaca file bukti transfer.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('.pay-box').forEach((box) => {
+    // Copy account number button
+    const copyBtn = box.querySelector<HTMLButtonElement>('[data-copy-account]');
+    const copyLabel = copyBtn?.querySelector<HTMLElement>('[data-copy-label]');
+    copyBtn?.addEventListener('click', async () => {
+      const acc = copyBtn.dataset.copyAccount || '';
+      if (!acc) return;
+      try {
+        await navigator.clipboard.writeText(acc);
+        if (copyLabel) {
+          copyLabel.textContent = 'Tersalin';
+          setTimeout(() => {
+            copyLabel.textContent = 'Salin rekening';
+          }, 2000);
+        }
+      } catch {
+        // Fallback ignored silently if clipboard blocked
+      }
+    });
+
+    // Tab switching
+    const tabs = box.querySelectorAll<HTMLButtonElement>('[data-pay-tab]');
+    const panels = box.querySelectorAll<HTMLElement>('[data-pay-panel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.payTab;
+        tabs.forEach((t) => {
+          const active = t.dataset.payTab === target;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((p) => {
+          p.hidden = p.dataset.payPanel !== target;
+        });
+      });
+    });
+
+    // Payment confirmation form
+    const form = box.querySelector<HTMLFormElement>('[data-pay-form]');
+    if (form) {
+      const fileInput = form.querySelector<HTMLInputElement>('[data-pay-file]');
+      const fileLabel = form.querySelector<HTMLElement>('[data-pay-file-label]');
+      const errorEl = form.querySelector<HTMLElement>('[data-pay-error]');
+      const submitBtn = form.querySelector<HTMLButtonElement>('[data-pay-submit]');
+      const submitLabel = form.querySelector<HTMLElement>('[data-pay-submit-label]');
+      const verifiedEl = box.querySelector<HTMLElement>('[data-pay-verified]');
+      const downloadLink = box.querySelector<HTMLAnchorElement>('[data-pay-download]');
+      const manualEl = box.querySelector<HTMLElement>('[data-pay-manual]');
+      const manualNote = box.querySelector<HTMLElement>('[data-pay-manual-note]');
+
+      const endpoint = form.dataset.endpoint || '';
+      const skillId = form.dataset.skillId || '';
+      const defaultLabel = submitLabel?.textContent?.trim() || 'Kirim & Verifikasi Pembayaran';
+
+      const showError = (msg: string) => {
+        if (!errorEl) return;
+        errorEl.textContent = msg;
+        errorEl.hidden = false;
+      };
+
+      const clearError = () => {
+        if (!errorEl) return;
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      };
+
+      const setLoading = (loading: boolean, label?: string) => {
+        if (submitBtn) {
+          submitBtn.disabled = loading;
+          submitBtn.setAttribute('aria-busy', String(loading));
+        }
+        if (submitLabel) {
+          submitLabel.textContent = loading ? (label || 'Memverifikasi bukti transfer...') : defaultLabel;
+        }
+      };
+
+      fileInput?.addEventListener('change', () => {
+        clearError();
+        const file = fileInput.files?.[0];
+        if (!file || !fileLabel) return;
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        const sizeText = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
+        fileLabel.textContent = `${file.name} (${sizeText})`;
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearError();
+
+        if (!endpoint) {
+          showError('Form belum terhubung ke server verifikasi.');
+          return;
+        }
+
+        const fd = new FormData(form);
+        const nama = String(fd.get('nama') || '').trim();
+        const email = String(fd.get('email') || '').trim().toLowerCase();
+        const whatsapp = String(fd.get('whatsapp') || '').trim();
+        const pekerjaan = String(fd.get('pekerjaan') || '').trim();
+        const domisili = String(fd.get('domisili') || '').trim();
+        const file = fileInput?.files?.[0];
+
+        if (!nama || !email || !whatsapp || !pekerjaan || !domisili) {
+          showError('Mohon lengkapi semua kolom data terlebih dahulu.');
+          return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showError('Masukkan alamat email yang valid.');
+          return;
+        }
+
+        const digitsOnly = whatsapp.replace(/\D/g, '');
+        if (digitsOnly.length < 9 || digitsOnly.length > 15) {
+          showError('Masukkan nomor WhatsApp yang valid (contoh: 0812xxxxxxxx).');
+          return;
+        }
+
+        if (!file) {
+          showError('Mohon upload bukti transfer terlebih dahulu.');
+          return;
+        }
+
+        if (!ALLOWED_TYPES.has(file.type)) {
+          showError('Format file harus JPG, PNG, WebP, atau PDF.');
+          return;
+        }
+
+        if (file.size > MAX_FILE_BYTES) {
+          showError('Ukuran file maksimal 5 MB. Kompres atau screenshot ulang bukti transfer kamu.');
+          return;
+        }
+
+        setLoading(true, 'Mengunggah & memeriksa bukti transfer...');
+
+        try {
+          const receiptBase64 = await fileToBase64(file);
+
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'submit',
+              skillId,
+              nama,
+              email,
+              whatsapp,
+              pekerjaan,
+              domisili,
+              receipt: {
+                filename: file.name,
+                mimeType: file.type,
+                base64: receiptBase64,
+              },
+            }),
+          });
+
+          const payload = await response.json().catch(() => null);
+
+          if (!response.ok || !payload?.ok) {
+            showError(payload?.error || 'Verifikasi gagal. Pastikan bukti transfer jelas, nominal tepat, dan rekening tujuan sesuai.');
+            setLoading(false);
+            return;
+          }
+
+          form.hidden = true;
+
+          if (payload.status === 'verified' && payload.downloadUrl) {
+            if (downloadLink) downloadLink.href = payload.downloadUrl;
+            if (verifiedEl) {
+              verifiedEl.hidden = false;
+              verifiedEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          } else {
+            if (manualNote && payload.message) {
+              manualNote.textContent = payload.message;
+            }
+            if (manualEl) {
+              manualEl.hidden = false;
+              manualEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }
+        } catch {
+          showError('Koneksi bermasalah. Pastikan internet stabil lalu coba kirim ulang.');
+          setLoading(false);
+        }
+      });
+    }
+
+    // Resend download link form
+    const resendForm = box.querySelector<HTMLFormElement>('[data-resend-form]');
+    if (resendForm) {
+      const errorEl = resendForm.querySelector<HTMLElement>('[data-resend-error]');
+      const okEl = resendForm.querySelector<HTMLElement>('[data-resend-ok]');
+      const submitBtn = resendForm.querySelector<HTMLButtonElement>('[data-resend-submit]');
+      const submitLabel = resendForm.querySelector<HTMLElement>('[data-resend-submit-label]');
+
+      const endpoint = resendForm.dataset.endpoint || '';
+      const skillId = resendForm.dataset.skillId || '';
+      const defaultLabel = submitLabel?.textContent?.trim() || 'Kirim Ulang Link Download';
+
+      resendForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (errorEl) errorEl.hidden = true;
+        if (okEl) okEl.hidden = true;
+
+        if (!endpoint) {
+          if (errorEl) {
+            errorEl.textContent = 'Form belum terhubung ke server.';
+            errorEl.hidden = false;
+          }
+          return;
+        }
+
+        const fd = new FormData(resendForm);
+        const email = String(fd.get('email') || '').trim().toLowerCase();
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          if (errorEl) {
+            errorEl.textContent = 'Masukkan alamat email yang valid.';
+            errorEl.hidden = false;
+          }
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.setAttribute('aria-busy', 'true');
+        }
+        if (submitLabel) submitLabel.textContent = 'Memproses...';
+
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'resend', skillId, email }),
+          });
+          const payload = await response.json().catch(() => null);
+
+          if (!response.ok || !payload?.ok) {
+            if (errorEl) {
+              errorEl.textContent = payload?.error || 'Permintaan gagal diproses. Coba lagi beberapa saat.';
+              errorEl.hidden = false;
+            }
+          } else if (okEl) {
+            okEl.textContent =
+              payload.message ||
+              'Jika email tersebut terdaftar sebagai pembeli terverifikasi, link download baru (berlaku 24 jam) sudah dikirim ke inbox kamu.';
+            okEl.hidden = false;
+            resendForm.reset();
+          }
+        } catch {
+          if (errorEl) {
+            errorEl.textContent = 'Koneksi bermasalah. Coba kirim ulang.';
+            errorEl.hidden = false;
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.setAttribute('aria-busy', 'false');
+          }
+          if (submitLabel) submitLabel.textContent = defaultLabel;
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  .pay-box {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    margin-bottom: var(--space-10);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    scroll-margin-top: calc(var(--header-height) + var(--space-6));
+  }
+
+  .pay-box__head {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .pay-box__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--color-surface-soft);
+    color: var(--color-heading-accent);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .pay-box__title {
+    margin: 0;
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .pay-box__desc {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+  }
+
+  .pay-bank {
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
+    border: 1px solid var(--color-border);
+  }
+
+  .pay-bank__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .pay-bank__label {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .pay-bank__account {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+    letter-spacing: 0.02em;
+  }
+
+  .pay-bank__holder {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .pay-bank__right {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: start;
+  }
+
+  .pay-bank__amount {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-extrabold);
+    color: var(--color-heading-accent);
+  }
+
+  .pay-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+  }
+
+  .pay-copy-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-link);
+  }
+
+  .pay-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-3);
+  }
+
+  .pay-tab {
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) ease,
+      color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease;
+  }
+
+  .pay-tab:hover {
+    color: var(--color-text);
+    background: var(--color-surface-muted);
+  }
+
+  .pay-tab.is-active {
+    background: var(--color-surface-soft);
+    color: var(--color-heading-accent);
+    border-color: var(--color-border-strong);
+  }
+
+  .pay-form {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .pay-form__grid {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .pay-field {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .pay-field label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+
+  .pay-field input[type='text'],
+  .pay-field input[type='email'],
+  .pay-field input[type='tel'] {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-base);
+    transition:
+      border-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease,
+      background-color var(--duration-fast) ease;
+  }
+
+  .pay-field input::placeholder {
+    color: var(--color-text-subtle);
+    opacity: 0.75;
+  }
+
+  .pay-field input:focus {
+    outline: none;
+    border-color: var(--color-focus);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 18%, transparent);
+  }
+
+  .pay-field input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .pay-upload {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+  }
+
+  .pay-upload:hover {
+    border-color: var(--color-primary);
+    background: var(--color-surface-soft);
+  }
+
+  .pay-upload input[type='file'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .pay-upload__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-soft);
+    color: var(--color-heading-accent);
+  }
+
+  .pay-upload__text {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-muted);
+    word-break: break-word;
+  }
+
+  .pay-resend-intro {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    line-height: var(--leading-normal);
+  }
+
+  .pay-form__error {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-error-border);
+    background: var(--color-error-bg);
+    color: var(--color-error-fg);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+
+  .pay-form__ok {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--status-available-bg);
+    color: var(--status-available-fg);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+
+  .pay-form__footer {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+  }
+
+  .pay-form__submit {
+    width: 100%;
+  }
+
+  .pay-form__note {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .pay-result {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
+    border: 1px solid var(--color-border);
+  }
+
+  .pay-result__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-full);
+  }
+
+  .pay-result__icon--success {
+    background: var(--status-available-bg);
+    color: var(--status-available-fg);
+  }
+
+  .pay-result__icon--pending {
+    background: var(--status-beta-bg);
+    color: var(--status-beta-fg);
+  }
+
+  .pay-result__title {
+    margin: 0;
+    font-size: var(--text-lg);
+    color: var(--color-text);
+  }
+
+  .pay-result__note {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+  }
+
+  .pay-result__actions {
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 640px) {
+    .pay-box {
+      padding: var(--space-8);
+    }
+
+    .pay-form__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pay-field--full {
+      grid-column: 1 / -1;
+    }
+
+    .pay-bank__right {
+      justify-items: end;
+      text-align: right;
+    }
+
+    .pay-form__submit {
+      width: auto;
+    }
+  }
+</style>

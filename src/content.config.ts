@@ -102,6 +102,33 @@ const skills = defineCollection({
         downloadLabel: z.string().default('Buka PDF Hasil Analisis'),
       })
       .optional(),
+    /** Optional payment confirmation + auto-verification form rendered on the skill page. */
+    paymentForm: z
+      .object({
+        id: z.string(),
+        eyebrow: z.string().default('Konfirmasi Pembayaran'),
+        title: z.string(),
+        description: z.string(),
+        bankName: z.string(),
+        accountNumber: z.string(),
+        accountHolder: z.string(),
+        expectedAmount: z.number().int().positive(),
+        ctaLabel: z.string().default('Kirim & Verifikasi Pembayaran'),
+        successTitle: z.string().default('Pembayaran terverifikasi — file siap diunduh'),
+        successNote: z
+          .string()
+          .default(
+            'Terima kasih! Link download aktif selama 24 jam dan salinannya juga sudah dikirim ke email kamu.',
+          ),
+        downloadLabel: z.string().default('Download File Skill (.zip)'),
+        manualReviewTitle: z.string().default('Bukti transfer diterima — sedang dicek manual'),
+        manualReviewNote: z
+          .string()
+          .default(
+            'Sistem belum bisa membaca detail struk secara otomatis. Data kamu sudah masuk dan akan saya cek manual, lalu link download dikirim ke email kamu.',
+          ),
+      })
+      .optional(),
   }),
 });
 

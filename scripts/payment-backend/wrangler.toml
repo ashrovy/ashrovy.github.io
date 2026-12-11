@@ -1,0 +1,8 @@
+name = "ashrovy-skill-downloads"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_OWNER = "ashrovy"
+GITHUB_REPO = "ashrovy-skill-files"
+GITHUB_BRANCH = "main"
