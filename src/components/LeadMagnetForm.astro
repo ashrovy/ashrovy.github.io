@@ -1,0 +1,429 @@
+---
+/**
+ * Gated PDF / resource lead-capture form.
+ * Submits visitor details to the configured external endpoint (Google Apps Script)
+ * and reveals the PDF download button once the submission succeeds.
+ */
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  description: string;
+  ctaLabel?: string;
+  successTitle?: string;
+  successNote?: string;
+  downloadLabel?: string;
+  endpoint: string;
+}
+
+const {
+  id,
+  eyebrow = 'Materi Gratis · PDF',
+  title,
+  description,
+  ctaLabel = 'Akses PDF Sekarang',
+  successTitle = 'PDF siap dibuka',
+  successNote = 'Terima kasih! Klik tombol di bawah untuk membuka atau mengunduh PDF hasil analisisnya.',
+  downloadLabel = 'Buka PDF Hasil Analisis',
+  endpoint,
+} = Astro.props;
+
+const ready = endpoint !== '';
+---
+
+<section id="akses-pdf" class="lead-box" aria-labelledby="lead-box-title" data-reveal>
+  <div class="lead-box__head">
+    <span class="lead-box__badge">
+      <Icon name="file" size={16} />
+      {eyebrow}
+    </span>
+    <h2 id="lead-box-title" class="lead-box__title">{title}</h2>
+    <p class="lead-box__desc">{description}</p>
+  </div>
+
+  <form
+    class="lead-form"
+    data-lead-form
+    data-endpoint={endpoint}
+    data-materi={id}
+    novalidate
+  >
+    <div class="lead-form__grid">
+      <div class="lead-field">
+        <label for={`lead-nama-${id}`}>Nama lengkap</label>
+        <input
+          id={`lead-nama-${id}`}
+          name="nama"
+          type="text"
+          autocomplete="name"
+          placeholder="Nama kamu"
+          required
+          disabled={!ready}
+        />
+      </div>
+
+      <div class="lead-field">
+        <label for={`lead-wa-${id}`}>Nomor WhatsApp</label>
+        <input
+          id={`lead-wa-${id}`}
+          name="whatsapp"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          placeholder="0812xxxxxxxx"
+          required
+          disabled={!ready}
+        />
+      </div>
+
+      <div class="lead-field">
+        <label for={`lead-email-${id}`}>Email</label>
+        <input
+          id={`lead-email-${id}`}
+          name="email"
+          type="email"
+          autocomplete="email"
+          placeholder="nama@email.com"
+          required
+          disabled={!ready}
+        />
+      </div>
+
+      <div class="lead-field">
+        <label for={`lead-pekerjaan-${id}`}>Pekerjaan</label>
+        <input
+          id={`lead-pekerjaan-${id}`}
+          name="pekerjaan"
+          type="text"
+          autocomplete="organization-title"
+          placeholder="Contoh: Founder, Marketer, Karyawan"
+          required
+          disabled={!ready}
+        />
+      </div>
+    </div>
+
+    <p class="lead-form__error" data-lead-error role="alert" hidden></p>
+
+    <div class="lead-form__footer">
+      {
+        ready ? (
+          <Button type="submit" size="lg" icon="download" class="lead-form__submit" data-lead-submit>
+            <span data-lead-submit-label>{ctaLabel}</span>
+          </Button>
+        ) : (
+          <Button size="lg" disabled>Form belum aktif</Button>
+        )
+      }
+      <p class="lead-form__note">
+        Data kamu disimpan secara privat — tidak pernah ditampilkan ke publik.
+      </p>
+    </div>
+  </form>
+
+  <div class="lead-success" data-lead-success hidden>
+    <div class="lead-success__icon" aria-hidden="true">
+      <Icon name="check" size={22} />
+    </div>
+    <h3 class="lead-success__title">{successTitle}</h3>
+    <p class="lead-success__note">{successNote}</p>
+    <div class="lead-success__actions">
+      <Button
+        href="#"
+        size="lg"
+        icon="arrow-up-right"
+        data-lead-download
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {downloadLabel}
+      </Button>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+    const box = form.closest('.lead-box');
+    const errorEl = form.querySelector<HTMLElement>('[data-lead-error]');
+    const submitBtn = form.querySelector<HTMLButtonElement>('[data-lead-submit]');
+    const submitLabel = form.querySelector<HTMLElement>('[data-lead-submit-label]');
+    const successEl = box?.querySelector<HTMLElement>('[data-lead-success]');
+    const downloadLink = box?.querySelector<HTMLAnchorElement>('[data-lead-download]');
+
+    const endpoint = form.dataset.endpoint || '';
+    const materi = form.dataset.materi || '';
+    const defaultLabel = submitLabel?.textContent?.trim() || 'Akses PDF Sekarang';
+
+    const showError = (msg: string) => {
+      if (!errorEl) return;
+      errorEl.textContent = msg;
+      errorEl.hidden = false;
+    };
+
+    const clearError = () => {
+      if (!errorEl) return;
+      errorEl.textContent = '';
+      errorEl.hidden = true;
+    };
+
+    const setLoading = (loading: boolean) => {
+      if (submitBtn) {
+        submitBtn.disabled = loading;
+        submitBtn.setAttribute('aria-busy', String(loading));
+      }
+      if (submitLabel) {
+        submitLabel.textContent = loading ? 'Mengirim data...' : defaultLabel;
+      }
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearError();
+
+      if (!endpoint) {
+        showError('Form belum terhubung ke server.');
+        return;
+      }
+
+      const fd = new FormData(form);
+      const nama = String(fd.get('nama') || '').trim();
+      const whatsapp = String(fd.get('whatsapp') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const pekerjaan = String(fd.get('pekerjaan') || '').trim();
+
+      if (!nama || !whatsapp || !email || !pekerjaan) {
+        showError('Mohon lengkapi semua kolom terlebih dahulu.');
+        return;
+      }
+
+      const digitsOnly = whatsapp.replace(/\D/g, '');
+      if (digitsOnly.length < 9 || digitsOnly.length > 15) {
+        showError('Masukkan nomor WhatsApp yang valid (contoh: 0812xxxxxxxx).');
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError('Masukkan alamat email yang valid.');
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        // text/plain avoids CORS preflight OPTIONS on Google Apps Script Web Apps
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ nama, whatsapp, email, pekerjaan, materi }),
+        });
+
+        const payload = await response.json().catch(() => null);
+
+        if (!response.ok || !payload?.ok) {
+          showError(payload?.error || 'Gagal menyimpan data. Coba beberapa saat lagi.');
+          setLoading(false);
+          return;
+        }
+
+        if (downloadLink && payload.downloadUrl) {
+          downloadLink.href = payload.downloadUrl;
+        } else if (downloadLink) {
+          downloadLink.hidden = true;
+        }
+
+        form.hidden = true;
+        if (successEl) {
+          successEl.hidden = false;
+          successEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } catch {
+        showError('Koneksi bermasalah. Pastikan internet stabil lalu coba kirim ulang.');
+        setLoading(false);
+      }
+    });
+  });
+</script>
+
+<style>
+  .lead-box {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    margin-bottom: var(--space-10);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    scroll-margin-top: calc(var(--header-height) + var(--space-6));
+  }
+
+  .lead-box__head {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .lead-box__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--color-surface-soft);
+    color: var(--color-heading-accent);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .lead-box__title {
+    margin: 0;
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .lead-box__desc {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+  }
+
+  .lead-form {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .lead-form__grid {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .lead-field {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .lead-field label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+
+  .lead-field input {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-base);
+    transition:
+      border-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease,
+      background-color var(--duration-fast) ease;
+  }
+
+  .lead-field input::placeholder {
+    color: var(--color-text-subtle);
+    opacity: 0.75;
+  }
+
+  .lead-field input:focus {
+    outline: none;
+    border-color: var(--color-focus);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 18%, transparent);
+  }
+
+  .lead-field input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .lead-form__error {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-error-border);
+    background: var(--color-error-bg);
+    color: var(--color-error-fg);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+
+  .lead-form__footer {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+  }
+
+  .lead-form__submit {
+    width: 100%;
+  }
+
+  .lead-form__note {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .lead-success {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
+    border: 1px solid var(--color-border);
+  }
+
+  .lead-success__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-full);
+    background: var(--status-available-bg);
+    color: var(--status-available-fg);
+  }
+
+  .lead-success__title {
+    margin: 0;
+    font-size: var(--text-lg);
+    color: var(--color-text);
+  }
+
+  .lead-success__note {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .lead-success__actions {
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 640px) {
+    .lead-box {
+      padding: var(--space-8);
+    }
+
+    .lead-form__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lead-form__submit {
+      width: auto;
+    }
+  }
+</style>

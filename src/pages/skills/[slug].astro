@@ -6,7 +6,9 @@ import Breadcrumb from '@/components/Breadcrumb.astro';
 import StatusBadge from '@/components/StatusBadge.astro';
 import Button from '@/components/Button.astro';
 import Icon from '@/components/Icon.astro';
+import LeadMagnetForm from '@/components/LeadMagnetForm.astro';
 import RelatedContent from '@/components/RelatedContent.astro';
+import { site } from '@/config/site';
 import { formatDate, formatPrice, getSkills, placeholderFor, type Skill } from '@/lib/content';
 import { SKILL_CATEGORIES } from '@/config/taxonomy';
 
@@ -43,32 +45,50 @@ const canBuy = d.links.purchase !== '' && (d.status === 'available' || d.status 
       </div>
 
       <div class="skill__layout">
-        <div class="prose skill__content" data-reveal>
-          <Content />
+        <div class="skill__main">
+          {
+            d.leadMagnet && (
+              <LeadMagnetForm
+                id={d.leadMagnet.id}
+                eyebrow={d.leadMagnet.eyebrow}
+                title={d.leadMagnet.title}
+                description={d.leadMagnet.description}
+                ctaLabel={d.leadMagnet.ctaLabel}
+                successTitle={d.leadMagnet.successTitle}
+                successNote={d.leadMagnet.successNote}
+                downloadLabel={d.leadMagnet.downloadLabel}
+                endpoint={site.leadCapture.endpoint}
+              />
+            )
+          }
 
-          <section class="changelog" aria-labelledby="changelog-title">
-            <h2 id="changelog-title">Changelog</h2>
-            {
-              d.changelog.length ? (
-                <ol role="list" class="changelog__list">
-                  {d.changelog.map((c) => (
-                    <li>
-                      <p class="changelog__meta">
-                        <strong>v{c.version}</strong> · <time datetime={c.date.toISOString()}>{formatDate(c.date)}</time>
-                      </p>
-                      <ul>
-                        {c.notes.map((n) => (
-                          <li>{n}</li>
-                        ))}
-                      </ul>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <p class="muted">Belum ada rilis publik. Catatan perubahan akan muncul di sini setelah versi pertama dirilis.</p>
-              )
-            }
-          </section>
+          <div class="prose skill__content" data-reveal>
+            <Content />
+
+            <section class="changelog" aria-labelledby="changelog-title">
+              <h2 id="changelog-title">Changelog</h2>
+              {
+                d.changelog.length ? (
+                  <ol role="list" class="changelog__list">
+                    {d.changelog.map((c) => (
+                      <li>
+                        <p class="changelog__meta">
+                          <strong>v{c.version}</strong> · <time datetime={c.date.toISOString()}>{formatDate(c.date)}</time>
+                        </p>
+                        <ul>
+                          {c.notes.map((n) => (
+                            <li>{n}</li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p class="muted">Belum ada rilis publik. Catatan perubahan akan muncul di sini setelah versi pertama dirilis.</p>
+                )
+              }
+            </section>
+          </div>
         </div>
 
         <aside class="skill__aside">
@@ -87,6 +107,10 @@ const canBuy = d.links.purchase !== '' && (d.status === 'available' || d.status 
                 canBuy ? (
                   <Button href={d.links.purchase} size="lg" icon="arrow-up-right">
                     {d.status === 'free' ? 'Dapatkan gratis' : 'Beli skill ini'}
+                  </Button>
+                ) : d.leadMagnet ? (
+                  <Button href="#akses-pdf" size="lg" icon="download">
+                    {d.leadMagnet.ctaLabel}
                   </Button>
                 ) : (
                   <Button size="lg" disabled>

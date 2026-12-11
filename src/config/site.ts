@@ -33,6 +33,11 @@ const siteSchema = z.object({
   }),
   ogImage: z.string(),
   community: z.object({ whatsappInvite: url, name: z.string() }),
+  leadCapture: z
+    .object({
+      endpoint: url,
+    })
+    .default({ endpoint: '' }),
   dialogika: z.object({
     name: z.string(),
     url: z.url(),

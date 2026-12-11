@@ -26,6 +26,9 @@
     "whatsappInvite": "https://chat.whatsapp.com/F8PwtZvFL821wdGabiQvbE",
     "name": "AI untuk Kerja Nyata — WhatsApp Community"
   },
+  "leadCapture": {
+    "endpoint": "https://script.google.com/macros/s/AKfycby27iNOwQo_LceLpVJp6fjfrBs0P0j6TbQCJ74GiDEZC7p__lxhLMCa1EPhzAhSTEyO/exec"
+  },
   "dialogika": {
     "name": "Dialogika",
     "url": "https://www.dialogika.co",

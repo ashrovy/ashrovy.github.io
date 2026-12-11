@@ -87,6 +87,21 @@ const skills = defineCollection({
     featured: z.boolean().default(false),
     /** Lower number = shown first. */
     order: z.number().default(100),
+    /** Optional gated PDF / resource lead magnet rendered on the skill page. */
+    leadMagnet: z
+      .object({
+        id: z.string(),
+        eyebrow: z.string().default('Materi Gratis · PDF'),
+        title: z.string(),
+        description: z.string(),
+        ctaLabel: z.string().default('Akses PDF Sekarang'),
+        successTitle: z.string().default('PDF siap dibuka'),
+        successNote: z
+          .string()
+          .default('Terima kasih! Klik tombol di bawah untuk membuka atau mengunduh PDF hasil analisisnya.'),
+        downloadLabel: z.string().default('Buka PDF Hasil Analisis'),
+      })
+      .optional(),
   }),
 });
 
