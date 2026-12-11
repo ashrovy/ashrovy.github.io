@@ -56,6 +56,7 @@ function doPost(e) {
     }
     return jsonResponse(handleSubmit(body));
   } catch (err) {
+    console.error('doPost error:', err);
     return jsonResponse({
       ok: false,
       error: 'Terjadi kesalahan pada server verifikasi. Coba lagi beberapa saat.',
@@ -141,7 +142,11 @@ function handleSubmit(body) {
   // 5. Deliver file or notify admin
   if (decision.outcome === 'verified') {
     const downloadUrl = createSignedDownloadUrl(email, skillId);
-    sendBuyerDownloadEmail(email, nama, skill.title, downloadUrl);
+    try {
+      sendBuyerDownloadEmail(email, nama, skill.title, downloadUrl);
+    } catch (mailErr) {
+      console.error('sendBuyerDownloadEmail failed:', mailErr);
+    }
     return {
       ok: true,
       status: 'verified',
