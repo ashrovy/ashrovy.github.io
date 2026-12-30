@@ -1,0 +1,504 @@
+---
+/**
+ * Unlisted lead page: visitor fills the form → endpoint stores the lead and
+ * returns the prompt. The prompt itself must never live in this public repo.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import { secondBrain as page } from '@/config/site';
+
+const endpoint = import.meta.env.PUBLIC_SECOND_BRAIN_ENDPOINT || page.endpoint;
+const fields = [
+  { name: 'name', label: 'Nama', type: 'text', autocomplete: 'name', placeholder: '', error: 'Isi nama kamu.' },
+  {
+    name: 'whatsapp',
+    label: 'Nomor WhatsApp',
+    type: 'tel',
+    autocomplete: 'tel',
+    placeholder: '0812 3456 7890',
+    error: 'Nomor belum lengkap. Contoh: 0812 3456 7890. Untuk nomor luar negeri, awali dengan + dan kode negara.',
+  },
+  { name: 'location', label: 'Lokasi', type: 'text', autocomplete: 'address-level2', placeholder: 'Kota tempat tinggal', error: 'Isi kota tempat tinggal kamu.' },
+  { name: 'profession', label: 'Profesi', type: 'text', autocomplete: 'organization-title', placeholder: 'Guru, desainer, pemilik usaha', error: 'Isi profesi kamu.' },
+] as const;
+---
+
+<BaseLayout title="Second Brain" description={page.description} noindex>
+  <section class="section section--tight">
+    <div class="container" id="gate" data-endpoint={endpoint}>
+      <div class="intro">
+        <div class="intro__copy">
+          <h1>{page.title}</h1>
+          <p>{page.intro}</p>
+        </div>
+
+        <form class="card form" id="lead-form" novalidate>
+          <h2>{page.form.title}</h2>
+          <fieldset disabled={!endpoint}>
+            <legend class="visually-hidden">Data kamu</legend>
+            {
+              fields.map((f) => (
+                <div class="field">
+                  <label for={f.name}>{f.label}</label>
+                  <input
+                    id={f.name}
+                    name={f.name}
+                    type={f.type}
+                    autocomplete={f.autocomplete}
+                    placeholder={f.placeholder || undefined}
+                    maxlength="100"
+                    required
+                    aria-describedby={`${f.name}-error`}
+                  />
+                  <p class="error" id={`${f.name}-error`} hidden>{f.error}</p>
+                </div>
+              ))
+            }
+            {/* Honeypot: hidden from people, filled by bots. */}
+            <div class="trap" aria-hidden="true">
+              <label for="website">Website</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            {
+              endpoint ? (
+                <Button type="submit" size="lg" class="form__submit" id="submit">{page.form.submit}</Button>
+              ) : (
+                <Button disabled size="lg" class="form__submit">{page.form.closed}</Button>
+              )
+            }
+          </fieldset>
+          <p class="error" id="form-error" role="alert" hidden></p>
+          <p class="form__privacy">{page.form.privacy}</p>
+        </form>
+
+        <figure class="tree">
+          <figcaption>{page.treeCaption}</figcaption>
+          <ul role="list">
+            {
+              page.tree.map((item) => (
+                <li class:list={{ 'is-core': item.highlight }}>
+                  <Icon name={item.name.endsWith('/') ? 'folder' : 'file'} size={18} />
+                  <span class="tree__name">{item.name}</span>
+                  <span class="tree__note">{item.note}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </figure>
+      </div>
+    </div>
+
+    <div class="container container--narrow" id="unlocked" hidden>
+      <div class="unlocked">
+        <h1 id="unlocked-title" tabindex="-1">{page.unlocked.title}</h1>
+        <p class="unlocked__intro">{page.unlocked.intro}</p>
+        <ol>{page.unlocked.steps.map((step) => <li>{step}</li>)}</ol>
+        <div class="actions">
+          <Button id="copy" size="lg" iconLeft="copy">Salin prompt</Button>
+          <Button id="download" size="lg" variant="secondary" iconLeft="download">Unduh file .md</Button>
+        </div>
+        <p class="unlocked__status" id="copy-status" role="status"></p>
+        <pre id="prompt" tabindex="0" aria-label="Isi prompt"></pre>
+        <Button id="reset" variant="ghost">Isi ulang form</Button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight section--soft" aria-labelledby="interview-title">
+    <div class="container">
+      <div class="interview__head">
+        <h2 id="interview-title">{page.interview.title}</h2>
+        <p>{page.interview.intro}</p>
+      </div>
+      <div class="interview">
+        {
+          page.interview.groups.map((g) => (
+            <div>
+              <h3>{g.title}</h3>
+              <ul>{g.questions.map((q) => <li>{q}</li>)}</ul>
+              <p class="interview__file"><Icon name="arrow-right" size={16} /> {g.file}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const STORE = 'second-brain-prompt';
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const gate = $('gate');
+  const unlocked = $('unlocked');
+  const form = $<HTMLFormElement>('lead-form');
+  const submit = document.getElementById('submit') as HTMLButtonElement | null;
+  const formError = $('form-error');
+  const status = $('copy-status');
+  const promptBox = $('prompt');
+  const names = ['name', 'whatsapp', 'location', 'profession'];
+  const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+
+  // Storage can be blocked (private mode, in-app browsers); the page must still work.
+  const store = {
+    get: () => { try { return localStorage.getItem(STORE); } catch { return null; } },
+    set: (v: string) => { try { localStorage.setItem(STORE, v); } catch { /* not remembered */ } },
+    clear: () => { try { localStorage.removeItem(STORE); } catch { /* nothing stored */ } },
+  };
+
+  // Keep in sync with normalizePhone_ in second-brain-backend/Code.gs.
+  function validPhone(value: string) {
+    let digits = value.replace(/\D/g, '');
+    if (!value.trim().startsWith('+')) digits = digits.replace(/^0/, '62').replace(/^8/, '628');
+    return /^[1-9]\d{8,14}$/.test(digits);
+  }
+
+  function check(name: string) {
+    const el = input(name);
+    const ok = name === 'whatsapp' ? validPhone(el.value) : el.value.trim().length >= 2;
+    el.setAttribute('aria-invalid', String(!ok));
+    $(`${name}-error`).hidden = ok;
+    return ok;
+  }
+
+  function show(prompt: string, focus: boolean) {
+    promptBox.textContent = prompt;
+    gate.hidden = true;
+    unlocked.hidden = false;
+    if (focus) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      $('unlocked-title').focus({ preventScroll: true });
+    }
+  }
+
+  // Clear an error as soon as the visitor fixes it, never while typing the first time.
+  names.forEach((name) =>
+    input(name).addEventListener('input', () => {
+      if (input(name).getAttribute('aria-invalid') === 'true') check(name);
+    }),
+  );
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const endpoint = gate.dataset.endpoint;
+    if (!endpoint || !submit || submit.disabled) return;
+    formError.hidden = true;
+
+    const invalid = names.filter((name) => !check(name));
+    if (invalid.length) {
+      input(invalid[0]).focus();
+      return;
+    }
+
+    const label = submit.textContent;
+    submit.disabled = true;
+    submit.textContent = 'Membuka prompt…';
+    try {
+      // A string body is sent as text/plain, which avoids a CORS preflight (Apps Script can't answer one).
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        signal: AbortSignal.timeout(30000),
+      });
+      const result = await response.json();
+      if (!result.ok || !result.prompt) throw new Error(result.error);
+      store.set(result.prompt);
+      show(result.prompt, true);
+    } catch {
+      formError.textContent = 'Prompt belum bisa dibuka. Data yang kamu isi masih ada di sini. Cek koneksi internet, lalu tekan tombolnya lagi.';
+      formError.hidden = false;
+    } finally {
+      submit.disabled = false;
+      submit.textContent = label;
+    }
+  });
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(promptBox.textContent ?? '');
+      status.textContent = 'Prompt tersalin. Tempel di Claude Code atau Codex.';
+    } catch {
+      getSelection()?.selectAllChildren(promptBox);
+      status.textContent = 'Browser ini memblokir salin otomatis. Teksnya sudah dipilih, tinggal salin manual.';
+    }
+  });
+
+  $('download').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([promptBox.textContent ?? ''], { type: 'text/markdown' }));
+    const link = Object.assign(document.createElement('a'), { href: url, download: 'prompt-second-brain.md' });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  $('reset').addEventListener('click', () => {
+    store.clear();
+    status.textContent = '';
+    unlocked.hidden = true;
+    gate.hidden = false;
+    input('name').focus();
+  });
+
+  const saved = store.get();
+  if (saved) show(saved, false);
+</script>
+
+<style>
+  h1 {
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-extrabold);
+    letter-spacing: var(--tracking-tighter);
+    line-height: var(--leading-tight);
+  }
+
+  h1:focus {
+    outline: none;
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .intro__copy {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 34rem;
+  }
+
+  .intro__copy p,
+  .unlocked__intro {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  .card {
+    padding: clamp(var(--space-5), 4vw, var(--space-8));
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .form h2 {
+    margin-bottom: var(--space-5);
+    font-size: var(--text-xl);
+  }
+
+  fieldset {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .field label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .field input {
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-btn);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  .field input::placeholder {
+    color: var(--color-text-subtle);
+    opacity: 1;
+  }
+
+  .field input:disabled {
+    cursor: not-allowed;
+  }
+
+  .field input[aria-invalid='true'] {
+    border-color: var(--color-error-fg);
+  }
+
+  .error {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-error-fg);
+  }
+
+  .trap {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .form :global(.form__submit) {
+    width: 100%;
+    margin-top: var(--space-2);
+  }
+
+  .form :global(.form__submit:disabled) {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  .form__privacy {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .tree {
+    margin: 0;
+  }
+
+  .tree figcaption {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .tree ul {
+    border-left: 2px solid var(--color-border-strong);
+  }
+
+  .tree li {
+    display: grid;
+    grid-template-columns: auto 8rem 1fr;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .tree__name {
+    font-family: var(--font-mono);
+    color: var(--color-text);
+  }
+
+  .tree .is-core {
+    background: var(--color-surface-soft);
+    color: var(--color-heading-accent);
+  }
+
+  .tree .is-core .tree__name {
+    font-weight: var(--weight-bold);
+    color: var(--color-heading-accent);
+  }
+
+  .unlocked {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+
+  .unlocked > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .unlocked ol {
+    margin: 0;
+    padding-left: 1.4em;
+  }
+
+  .unlocked li + li {
+    margin-top: var(--space-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .unlocked__status {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-link);
+  }
+
+  .unlocked__status:empty {
+    display: none;
+  }
+
+  pre {
+    width: 100%;
+    max-height: 28rem;
+    margin: 0;
+    padding: var(--space-5);
+    overflow: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .interview__head {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 40rem;
+    margin-bottom: var(--space-8);
+  }
+
+  .interview__head h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .interview__head p {
+    color: var(--color-text-muted);
+  }
+
+  .interview {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .interview h3 {
+    font-size: var(--text-md);
+  }
+
+  .interview ul {
+    margin: var(--space-3) 0;
+    padding-left: 1.2em;
+  }
+
+  .interview li + li {
+    margin-top: var(--space-2);
+  }
+
+  .interview__file {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    color: var(--color-link);
+  }
+
+  @media (min-width: 960px) {
+    .intro {
+      grid-template-columns: 1fr minmax(0, 27rem);
+      grid-template-rows: auto 1fr;
+      column-gap: var(--space-16);
+    }
+
+    .form {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: start;
+    }
+
+    .interview {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

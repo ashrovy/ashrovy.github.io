@@ -8,7 +8,8 @@ export default defineConfig({
   site: 'https://www.ashrovy.com',
   base: '/',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  // /second-brain/ is shared by link only (noindex), so keep it out of the sitemap.
+  integrations: [sitemap({ filter: (page) => !page.includes('/second-brain/') })],
   build: {
     format: 'directory',
   },

@@ -7,6 +7,7 @@ import { z } from 'astro/zod';
 import siteJson from '../data/site.json';
 import homeJson from '../data/home.json';
 import pathsJson from '../data/learning-paths.json';
+import secondBrainJson from '../data/second-brain.json';
 
 const url = z.union([z.url(), z.literal('')]);
 const link = z.object({ label: z.string(), href: z.string() });
@@ -116,6 +117,23 @@ const pathsSchema = z.object({
   ),
 });
 
+const secondBrainSchema = z.object({
+  /** Google Apps Script Web App URL. Empty = form disabled. */
+  endpoint: url,
+  title: z.string(),
+  description: z.string(),
+  intro: z.string(),
+  treeCaption: z.string(),
+  tree: z.array(z.object({ name: z.string(), note: z.string(), highlight: z.boolean().default(false) })),
+  form: z.object({ title: z.string(), submit: z.string(), privacy: z.string(), closed: z.string() }),
+  unlocked: z.object({ title: z.string(), intro: z.string(), steps: z.array(z.string()) }),
+  interview: z.object({
+    title: z.string(),
+    intro: z.string(),
+    groups: z.array(z.object({ file: z.string(), title: z.string(), questions: z.array(z.string()) })),
+  }),
+});
+
 function parse<T extends z.ZodType>(schema: T, data: unknown, file: string): z.infer<T> {
   const result = schema.safeParse(data);
   if (!result.success) {
@@ -127,6 +145,7 @@ function parse<T extends z.ZodType>(schema: T, data: unknown, file: string): z.i
 export const site = parse(siteSchema, siteJson, 'src/data/site.json');
 export const home = parse(homeSchema, homeJson, 'src/data/home.json');
 export const learningPaths = parse(pathsSchema, pathsJson, 'src/data/learning-paths.json').paths;
+export const secondBrain = parse(secondBrainSchema, secondBrainJson, 'src/data/second-brain.json');
 
 export type SocialKey = keyof typeof site.socials;
 export const SOCIAL_LABELS: Record<SocialKey, string> = {

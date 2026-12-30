@@ -1,0 +1,59 @@
+{
+  "$comment": "Halaman /second-brain/ (tidak ada di menu, noindex). endpoint = URL Web App Google Apps Script yang berakhiran /exec; kosong = form nonaktif. JANGAN taruh isi prompt di repo publik ini: prompt dikirim oleh endpoint setelah form terisi.",
+  "endpoint": "",
+  "title": "Bangun second brain kamu sendiri.",
+  "description": "Satu prompt untuk membuat AI yang ingat siapa kamu, apa yang kamu kerjakan, dan di mana catatanmu disimpan.",
+  "intro": "Satu prompt. AI mewawancarai kamu, lalu menyusun folder dan file yang membuatnya ingat siapa kamu dan cara kerjamu.",
+  "treeCaption": "Hasil akhirnya di komputermu",
+  "tree": [
+    { "name": "USER.md", "note": "siapa kamu", "highlight": true },
+    { "name": "IDENTITY.md", "note": "siapa AI kamu", "highlight": true },
+    { "name": "SOUL.md", "note": "cara AI bersikap", "highlight": true },
+    { "name": "AGENTS.md", "note": "aturan kerja untuk Codex" },
+    { "name": "CLAUDE.md", "note": "aturan kerja untuk Claude" },
+    { "name": "Active/", "note": "yang sedang berjalan" },
+    { "name": "Project/", "note": "yang punya titik selesai" },
+    { "name": "System/", "note": "template dan SOP" },
+    { "name": "Resource/", "note": "bahan dari luar" },
+    { "name": "Result/", "note": "hasil jadi" },
+    { "name": "Personal/", "note": "catatan harian dan refleksi" },
+    { "name": "Mapping/", "note": "peta isi semua catatan" },
+    { "name": "Archive/", "note": "yang sudah selesai" }
+  ],
+  "form": {
+    "title": "Isi data untuk membuka prompt",
+    "submit": "Buka prompt",
+    "privacy": "Data ini tersimpan di Google Sheet milik Ron, untuk mengenal siapa saja yang memakai prompt ini. Tidak ditampilkan di website.",
+    "closed": "Form segera dibuka."
+  },
+  "unlocked": {
+    "title": "Prompt kamu sudah terbuka.",
+    "intro": "Kerjakan di laptop, karena AI perlu membuat folder dan file di sana.",
+    "steps": [
+      "Buat folder kosong, misalnya Second Brain, di laptop.",
+      "Buka folder itu di Claude Code atau Codex.",
+      "Tempel prompt ini, lalu jawab semua pertanyaannya. Folder baru dibuat setelah kamu menyetujui ringkasannya."
+    ]
+  },
+  "interview": {
+    "title": "Yang akan ditanyakan AI",
+    "intro": "Tiga file inti dibentuk dari jawabanmu, jadi pertanyaannya wajib dijawab. Kamu bisa mulai memikirkannya sekarang.",
+    "groups": [
+      {
+        "file": "USER.md",
+        "title": "Tentang kamu",
+        "questions": ["Apa yang sedang kamu kerjakan?", "Apa tujuanmu 3 sampai 12 bulan ke depan?", "Apa yang sering membuatmu kewalahan?"]
+      },
+      {
+        "file": "IDENTITY.md",
+        "title": "Tentang AI kamu",
+        "questions": ["Siapa namanya?", "Perannya apa: coach, strategist, atau editor?", "Apa yang bukan tugasnya?"]
+      },
+      {
+        "file": "SOUL.md",
+        "title": "Tentang sikapnya",
+        "questions": ["Gaya bicaranya seperti apa?", "Bagaimana kalau ia tidak setuju denganmu?", "Tindakan apa yang harus minta izin dulu?"]
+      }
+    ]
+  }
+}

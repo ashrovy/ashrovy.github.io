@@ -25,6 +25,7 @@ Read this whole file before changing anything. `README.md` has the human-facing 
 | Site name, roles, photo, WhatsApp link, socials, nav | `src/data/site.json` |
 | Homepage copy (hero, bento cards, community, about teaser) | `src/data/home.json` |
 | The 3 learning tracks | `src/data/learning-paths.json` |
+| `/second-brain/` copy + form endpoint (unlisted page) | `src/data/second-brain.json` |
 | Enums: insight categories, platforms, skill/event statuses | `src/config/taxonomy.ts` |
 | Content schemas (validation) | `src/content.config.ts` |
 | Query helpers (drafts, sort, upcoming/past, prices, dates) | `src/lib/content.ts` |
@@ -32,7 +33,7 @@ Read this whole file before changing anything. `README.md` has the human-facing 
 | Global styles, `.prose`, `.chip`, `.grid`, reveal animation | `src/styles/global.css` |
 | `<head>` / SEO / OG / JSON-LD / header / footer | `src/layouts/BaseLayout.astro` |
 
-Routes: `/`, `/skills/`, `/skills/[slug]/`, `/events/`, `/events/[slug]/`, `/insights/`, `/insights/[slug]/`, `/tutorials/`, `/tutorials/[slug]/`, `/about/`, `/rss.xml`, `/sitemap-index.xml`, `/404`.
+Routes: `/`, `/skills/`, `/skills/[slug]/`, `/events/`, `/events/[slug]/`, `/insights/`, `/insights/[slug]/`, `/tutorials/`, `/tutorials/[slug]/`, `/about/`, `/second-brain/` (unlisted), `/rss.xml`, `/sitemap-index.xml`, `/404`.
 
 ## 3. Content schema
 
@@ -69,6 +70,9 @@ Upcoming/past is computed at build time from `endDate ?? startDate`.
 `category` (`installation` · `usage` · `workflow` · `setup`), `difficulty` (`beginner` · `intermediate` · `advanced`), `duration?` (minutes), `order`.
 
 To add a new category/platform/status: add it in `src/config/taxonomy.ts` (label map). Schemas and filters read from there automatically.
+
+### `/second-brain/` (unlisted lead page)
+Shared by link only: not in the nav, `noindex`, excluded from the sitemap. The form posts to a Google Apps Script that stores the lead and returns the prompt. **Never commit the prompt text to this public repo**, or the form can be bypassed. Backend source lives outside the repo in `../second-brain-backend/`. For local tests, set `PUBLIC_SECOND_BRAIN_ENDPOINT` to override `endpoint`.
 
 ## 4. Recipes
 
